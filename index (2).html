@@ -1,0 +1,2591 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ULTIMATE PC BUILD SIMULATOR 3D — Hardware Store & Studio</title>
+<style>
+  :root {
+    --bg-base: #0a0e17;
+    --bg-surface: #111726;
+    --bg-card: #172033;
+    --bg-card-hover: #1e2942;
+    --border-soft: rgba(148, 163, 184, 0.14);
+    --border-accent: rgba(56, 189, 248, 0.4);
+    --accent-sky: #38bdf8;
+    --accent-teal: #2dd4bf;
+    --accent-indigo: #818cf8;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --success: #34d399;
+    --danger: #fb7185;
+    --warning: #fbbf24;
+    --shadow-sm: 0 4px 14px rgba(2, 6, 23, 0.3);
+    --shadow-md: 0 12px 32px rgba(2, 6, 23, 0.5);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background: var(--bg-base);
+    color: var(--text-primary);
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    font-size: 13px;
+  }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 99px; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ==================== BUTONLAR ==================== */
+  .btn {
+    background: linear-gradient(145deg, #1d273d, #151d2e);
+    border: 1px solid var(--border-soft);
+    color: var(--text-primary);
+    padding: 7px 13px;
+    border-radius: 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.18s var(--ease);
+    text-decoration: none;
+  }
+  .btn:hover:not(:disabled) {
+    background: linear-gradient(145deg, #25324e, #1b253b);
+    border-color: var(--border-accent);
+    transform: translateY(-1.5px);
+  }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.accent {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(45, 212, 191, 0.15));
+    border-color: rgba(56, 189, 248, 0.4);
+    color: #bae6fd;
+  }
+  .btn.primary {
+    background: linear-gradient(135deg, #0284c7, #4f46e5);
+    border: none;
+    color: #ffffff;
+    box-shadow: 0 6px 20px rgba(2, 132, 199, 0.3);
+  }
+  .btn.danger {
+    background: rgba(244, 63, 94, 0.14);
+    border-color: rgba(251, 113, 133, 0.3);
+    color: #fda4af;
+  }
+  .ext-link {
+    background: rgba(45, 212, 191, 0.12);
+    border: 1px solid rgba(45, 212, 191, 0.32);
+    color: var(--accent-teal);
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.16s ease;
+  }
+  .ext-link:hover {
+    background: rgba(45, 212, 191, 0.24);
+    transform: translateY(-1px);
+  }
+
+  /* ==================== ANA MENÜ — DONANIM VİTRİNİ ==================== */
+  #main-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: radial-gradient(circle at 50% 25%, #16223c 0%, #0a0e17 75%);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 14px 22px 24px 22px;
+    gap: 16px;
+  }
+
+  .storefront-header {
+    background: rgba(17, 23, 38, 0.88);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border-soft);
+    border-radius: 16px;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    box-shadow: var(--shadow-sm);
+  }
+  .brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 900;
+    font-size: 15px;
+    letter-spacing: 0.4px;
+  }
+  .brand-logo span {
+    background: linear-gradient(90deg, var(--accent-sky), var(--accent-teal), var(--accent-indigo));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .storefront-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .featured-banner {
+    background: linear-gradient(120deg, rgba(23, 32, 51, 0.95), rgba(17, 24, 39, 0.98));
+    border: 1px solid var(--border-accent);
+    border-radius: 20px;
+    padding: 18px 24px;
+    display: grid;
+    grid-template-columns: 180px 1fr auto;
+    gap: 20px;
+    align-items: center;
+    box-shadow: var(--shadow-md);
+    transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  }
+  .featured-banner:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 40px rgba(56, 189, 248, 0.16);
+  }
+  .banner-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: rgba(56, 189, 248, 0.16);
+    color: var(--accent-sky);
+    margin-bottom: 6px;
+  }
+
+  .showcase-middle {
+    display: grid;
+    grid-template-columns: 1.15fr 1.85fr;
+    gap: 16px;
+  }
+  .hero-rig-card {
+    background: radial-gradient(circle at 50% 45%, #192642 0%, #101624 100%);
+    border: 1px solid var(--border-soft);
+    border-radius: 20px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    text-align: center;
+    box-shadow: var(--shadow-md);
+  }
+  .showcase-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .hw-showcase-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    transition: all 0.2s var(--ease);
+  }
+  .hw-showcase-card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-accent);
+    transform: translateY(-2px);
+  }
+
+  .showcase-bottom {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .info-panel-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 18px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* ==================== UYGULAMA KABUĞU ==================== */
+  #app-shell {
+    display: none;
+    flex-direction: column;
+    height: 100vh;
+    width: 100vw;
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .topbar {
+    height: 52px;
+    background: rgba(17, 23, 38, 0.9);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-soft);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+  }
+  .nav-tabs {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(10, 14, 23, 0.6);
+    padding: 4px;
+    border-radius: 12px;
+  }
+  .nav-tab {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    padding: 6px 12px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .nav-tab.active {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(129, 140, 248, 0.2));
+    color: #e0f2fe;
+  }
+  .hud-metrics { display: flex; align-items: center; gap: 8px; }
+  .hud-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    padding: 5px 11px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .view-section {
+    display: none;
+    flex: 1;
+    height: calc(100vh - 82px);
+    overflow: hidden;
+  }
+  .view-section.active { display: flex; animation: fadeUp 0.25s var(--ease); }
+
+  /* 1. TOPLAMA ATÖLYESİ */
+  #view-workshop { flex-direction: column; gap: 10px; }
+  .workshop-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 375px 1fr 300px;
+    gap: 10px;
+    height: calc(100vh - 144px);
+    overflow: hidden;
+  }
+
+  .panel-left, .panel-right {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .panel-head {
+    padding: 10px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .cat-scroll {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    padding: 0 10px 8px 10px;
+  }
+  .cat-pill {
+    background: var(--bg-card);
+    border: 1px solid transparent;
+    color: var(--text-secondary);
+    padding: 5px 10px;
+    font-size: 10.5px;
+    font-weight: 700;
+    border-radius: 99px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .cat-pill.active {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: rgba(56, 189, 248, 0.45);
+    color: var(--accent-sky);
+  }
+
+  .filter-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 0 10px 8px 10px;
+  }
+  .filter-select {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    color: var(--text-primary);
+    padding: 5px 8px;
+    border-radius: 9px;
+    font-size: 11px;
+    outline: none;
+  }
+
+  .store-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 2px 10px 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .part-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    cursor: grab;
+    transition: all 0.18s var(--ease);
+  }
+  .part-item:hover:not(.locked) {
+    background: var(--bg-card-hover);
+    border-color: var(--border-accent);
+    transform: translateY(-1.5px);
+  }
+  .part-item.selected {
+    border-color: var(--accent-sky);
+    background: rgba(56, 189, 248, 0.12);
+  }
+  .part-item.locked { opacity: 0.45; cursor: not-allowed; }
+  .part-top-row {
+    display: grid;
+    grid-template-columns: 58px 1fr auto;
+    gap: 10px;
+    align-items: center;
+  }
+  .part-photo {
+    width: 58px;
+    height: 46px;
+    background: #0d1322;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .part-foot-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(148, 163, 184, 0.08);
+    padding-top: 6px;
+    font-size: 10.5px;
+    color: var(--text-secondary);
+  }
+
+  /* ORTA PANEL — 3D & 2D SAHNE */
+  .panel-center {
+    background: radial-gradient(circle at 50% 45%, #16223b 0%, #090d16 100%);
+    border: 1px solid var(--border-soft);
+    border-radius: 18px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .stage-bar {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;
+    gap: 6px;
+    flex-wrap: wrap;
+    pointer-events: none;
+  }
+  .stage-bar > * { pointer-events: auto; }
+  .chip-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(17, 23, 38, 0.85);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border-soft);
+    padding: 5px 10px;
+    border-radius: 11px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+  .swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid rgba(255,255,255,0.25);
+  }
+  .cam-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid transparent;
+    color: var(--text-primary);
+    padding: 3px 7px;
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .cam-btn:hover { background: rgba(56, 189, 248, 0.22); border-color: var(--accent-sky); }
+
+  #viewport-3d {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  #viewport-3d:active { cursor: grabbing; }
+  #build-canvas {
+    width: 100%;
+    height: 100%;
+    display: none;
+  }
+
+  .orbit-hint {
+    position: absolute;
+    bottom: 54px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid var(--border-soft);
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 10px;
+    color: var(--text-secondary);
+    pointer-events: none;
+    z-index: 8;
+  }
+
+  .active-order-strip {
+    position: absolute;
+    bottom: 10px;
+    left: 12px;
+    right: 12px;
+    background: rgba(17, 23, 38, 0.88);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border-soft);
+    padding: 7px 12px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+    z-index: 10;
+  }
+
+  /* SAĞ PANEL */
+  .panel-right { overflow-y: auto; }
+  .tele-grid {
+    padding: 0 10px 8px 10px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .tele-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 8px 10px;
+  }
+  .tele-card.wide { grid-column: span 2; }
+  .tele-lbl { font-size: 9.5px; font-weight: 700; color: var(--text-secondary); }
+  .tele-val { font-size: 13.5px; font-weight: 800; margin-top: 2px; }
+
+  .compat-box {
+    margin: 0 10px 8px 10px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: rgba(52, 211, 153, 0.1);
+    border: 1px solid rgba(52, 211, 153, 0.25);
+    color: #a7f3d0;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  .compat-box.error {
+    background: rgba(251, 113, 133, 0.1);
+    border-color: rgba(251, 113, 133, 0.28);
+    color: #fecdd3;
+  }
+
+  .inst-list {
+    padding: 0 10px 10px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .inst-row {
+    display: flex;
+    justify-content: space-between;
+    background: var(--bg-card);
+    border: 1px solid transparent;
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .inst-row.active-slot { border-color: var(--accent-sky); background: rgba(56, 189, 248, 0.1); }
+
+  .bottombar {
+    height: 50px;
+    background: rgba(17, 23, 38, 0.9);
+    border: 1px solid var(--border-soft);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+  }
+
+  /* 2. GAMING BENCHMARK MERKEZİ (16 OYUN) */
+  .sub-container {
+    flex: 1;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 18px;
+    padding: 18px 22px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .bench-controls-top {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: 15px;
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+  }
+  .game-bench-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: 15px;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    transition: transform 0.18s var(--ease);
+  }
+  .game-bench-card:hover { transform: translateY(-2px); border-color: var(--border-accent); }
+  .fps-trio {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: rgba(10, 14, 23, 0.6);
+    padding: 8px;
+    border-radius: 10px;
+    text-align: center;
+  }
+
+  .cards-3col {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 14px;
+  }
+  .soft-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .soft-card.accepted { border-color: var(--accent-sky); }
+
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(7, 10, 18, 0.78);
+    backdrop-filter: blur(8px);
+    z-index: 250;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 20px;
+    width: 430px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  #toast {
+    position: fixed;
+    bottom: 68px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(23, 32, 51, 0.96);
+    border: 1px solid var(--border-accent);
+    color: #fff;
+    padding: 9px 18px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    z-index: 400;
+    display: none;
+  }
+</style>
+<!-- Three.js & OrbitControls CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+
+<!-- ==================== 1. ANA MENÜ — DONANIM VİTRİNİ ==================== -->
+<section id="main-menu">
+  <header class="storefront-header">
+    <div class="brand-logo">
+      <span style="font-size:20px;">🖥️</span>
+      <div>
+        <div>ULTIMATE <span>PC BUILD SIMULATOR 3D</span></div>
+        <div style="font-size:10px; color:var(--text-secondary); font-weight:500;">3D Hardware Workshop & Gaming Benchmark Suite</div>
+      </div>
+    </div>
+
+    <div class="storefront-nav">
+      <button class="btn primary" onclick="launchMode('career')">Kariyer Modu</button>
+      <button class="btn" id="btn-menu-continue" onclick="loadSavedState()" disabled>Devam Et (<span id="menu-save-status">Kayıt Yok</span>)</button>
+      <button class="btn accent" onclick="launchMode('free')">Serbest Mod (3D)</button>
+      <button class="btn" onclick="launchMode('benchmark')">Gaming Benchmark</button>
+      <button class="btn" onclick="launchMode('catalog')">Donanım Mağazası</button>
+      <button class="btn" onclick="openSettingsModal()">⚙ Ayarlar</button>
+      <div class="hud-box" style="color:var(--warning);">⭐ Lvl <span id="menu-lvl">1</span> • 💵 $<span id="menu-cash">10000</span></div>
+    </div>
+  </header>
+
+  <div class="featured-banner" id="featured-banner"></div>
+
+  <div class="showcase-middle">
+    <div class="hero-rig-card">
+      <div style="width:100%; display:flex; justify-content:space-between; align-items:center;">
+        <span class="banner-tag">3D STÜDYO ATÖLYESİ • CANLI RENDER</span>
+        <span style="font-size:11px; color:var(--accent-teal); font-weight:700;">360° Kamera & RGB</span>
+      </div>
+
+      <svg viewBox="0 0 360 270" width="90%" height="215">
+        <defs>
+          <linearGradient id="rigGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="50%" stop-color="#2dd4bf"/>
+            <stop offset="100%" stop-color="#818cf8"/>
+          </linearGradient>
+        </defs>
+        <rect x="45" y="12" width="270" height="246" rx="18" fill="#111726" stroke="url(#rigGrad)" stroke-width="2.5"/>
+        <rect x="60" y="26" width="240" height="218" rx="12" fill="#0a0e17"/>
+        <rect x="74" y="38" width="145" height="145" rx="10" fill="#151e30"/>
+        <circle cx="130" cy="92" r="22" fill="#0d1322" stroke="#38bdf8" stroke-width="2.5"/>
+        <rect x="170" y="58" width="6" height="58" rx="3" fill="#38bdf8"/>
+        <rect x="180" y="58" width="6" height="58" rx="3" fill="#2dd4bf"/>
+        <rect x="190" y="58" width="6" height="58" rx="3" fill="#818cf8"/>
+        <rect x="78" y="148" width="175" height="32" rx="8" fill="#1c273d" stroke="#38bdf8" stroke-width="1.5"/>
+        <circle cx="266" cy="70" r="24" fill="rgba(56,189,248,0.08)" stroke="#38bdf8" stroke-width="1.8"/>
+        <circle cx="266" cy="132" r="24" fill="rgba(45,212,191,0.08)" stroke="#2dd4bf" stroke-width="1.8"/>
+        <circle cx="266" cy="194" r="24" fill="rgba(129,140,248,0.08)" stroke="#818cf8" stroke-width="1.8"/>
+      </svg>
+
+      <div style="display:flex; gap:10px; width:100%; justify-content:center;">
+        <button class="btn primary" onclick="launchMode('free')">3D Atölyede Sistem Topla</button>
+        <button class="btn" onclick="launchMode('career')">Mağaza Kariyerine Başla</button>
+      </div>
+    </div>
+
+    <div class="showcase-grid" id="showcase-grid"></div>
+  </div>
+
+  <div class="showcase-bottom">
+    <div class="info-panel-card">
+      <div style="font-weight:800; color:var(--accent-sky); font-size:13px;">🔥 HAFTANIN ÖNE ÇIKAN DONANIMLARI</div>
+      <div id="menu-deals-list" style="display:flex; flex-direction:column; gap:7px;"></div>
+    </div>
+
+    <div class="info-panel-card">
+      <div style="font-weight:800; color:var(--accent-teal); font-size:13px;">🎮 POPÜLER OYUN BENCHMARK TESTLERİ</div>
+      <div id="menu-games-preview" style="display:flex; flex-direction:column; gap:7px;"></div>
+    </div>
+
+    <div class="info-panel-card">
+      <div style="font-weight:800; color:var(--accent-indigo); font-size:13px;">📰 3D STÜDYO & DONANIM BÜLTENİ</div>
+      <div style="font-size:12px; color:var(--text-secondary); line-height:1.5;">
+        • <strong>Three.js 3D PC Montaj Motoru:</strong> Tüm parçalar gerçek zamanlı 3D kasa yuvalarına yerleşir, fanlar döner ve RGB ışıklar kasaya yansır.<br>
+        • <strong>360° Kamera & Yakınlaştırma:</strong> Fare ile kasayı döndürün, anakart soketine veya ekran kartına yakından bakın.<br>
+        • <strong>16 Oyunluk Benchmark:</strong> Kurduğunuz 3D sistemin 1080p, 1440p ve 4K FPS değerlerini anında test edin.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 2. ANA UYGULAMA KABUĞU ==================== -->
+<div id="app-shell">
+  <header class="topbar">
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-view="workshop" onclick="switchView('workshop')">🖥️ 3D PC Toplama</button>
+      <button class="nav-tab" data-view="orders" onclick="switchView('orders')">📋 Siparişler (<span id="nav-order-count">3</span>)</button>
+      <button class="nav-tab" data-view="benchmark" onclick="switchView('benchmark')">🎮 Gaming Benchmark (16 Oyun)</button>
+      <button class="nav-tab" data-view="shop" onclick="switchView('shop')">🏪 Mağazam & Ekonomi</button>
+      <button class="nav-tab" onclick="openSettingsModal()">⚙ Ayarlar</button>
+    </div>
+
+    <div class="hud-metrics">
+      <div class="hud-box" style="color:var(--accent-sky);" id="hud-mode-label">KARİYER</div>
+      <div class="hud-box">Gün <span id="hud-day">1</span></div>
+      <div class="hud-box" style="color:var(--warning);">⭐ Lvl <span id="hud-lvl">1</span> (<span id="hud-rep">10</span> İtibar)</div>
+      <div class="hud-box" style="color:var(--success);">💵 $<span id="hud-money">10000</span></div>
+      <button class="btn" onclick="backToMainMenu()">Vitrin / Ana Menü</button>
+    </div>
+  </header>
+
+  <!-- SEKME 1: 3D PC TOPLAMA ATÖLYESİ -->
+  <div class="view-section active" id="view-workshop">
+    <div class="workshop-grid">
+      <!-- SOL PANEL: 15 KATEGORİLİ DONANIM MAĞAZASI -->
+      <aside class="panel-left">
+        <div class="panel-head">
+          <span>DONANIM KATALOĞU (15 KATEGORİ)</span>
+          <span id="cat-count-lbl" style="color:var(--accent-teal);">0 Ürün</span>
+        </div>
+
+        <div class="cat-scroll" id="cat-bar"></div>
+
+        <div class="filter-bar">
+          <select class="filter-select" id="filter-brand" onchange="renderStoreList()">
+            <option value="ALL">Tüm Markalar</option>
+          </select>
+          <select class="filter-select" id="filter-sort" onchange="renderStoreList()">
+            <option value="default">Sıralama: Varsayılan</option>
+            <option value="price-asc">Fiyat: Artan</option>
+            <option value="price-desc">Fiyat: Azalan</option>
+            <option value="perf-desc">Performans: En Yüksek</option>
+            <option value="year-desc">Çıkış Yılı: En Yeni</option>
+          </select>
+        </div>
+
+        <div class="store-list" id="store-list"></div>
+      </aside>
+
+      <!-- ORTA PANEL: 3D & 2D PC TOPLAMA SAHNESİ -->
+      <section class="panel-center" id="drop-zone">
+        <div class="stage-bar">
+          <div class="chip-group">
+            <span>RGB:</span>
+            <div class="swatch" style="background:#38bdf8;" onclick="setRgb('#38bdf8')"></div>
+            <div class="swatch" style="background:#2dd4bf;" onclick="setRgb('#2dd4bf')"></div>
+            <div class="swatch" style="background:#818cf8;" onclick="setRgb('#818cf8')"></div>
+            <div class="swatch" style="background:#fb7185;" onclick="setRgb('#fb7185')"></div>
+            <div class="swatch" style="background:linear-gradient(45deg,#38bdf8,#2dd4bf,#818cf8);" onclick="setRgb('rainbow')"></div>
+          </div>
+
+          <div class="chip-group">
+            <span>KASA:</span>
+            <div class="swatch" style="background:#141b2b;" onclick="setCasePaint('#141b2b')"></div>
+            <div class="swatch" style="background:#cbd5e1;" onclick="setCasePaint('#cbd5e1')"></div>
+            <div class="swatch" style="background:#1e3a8a;" onclick="setCasePaint('#1e3a8a')"></div>
+            <div class="swatch" style="background:#4c1d95;" onclick="setCasePaint('#4c1d95')"></div>
+          </div>
+
+          <div class="chip-group" id="cam-controls-group">
+            <span>KAMERA:</span>
+            <button class="cam-btn" onclick="setCameraPreset('default')">Genel</button>
+            <button class="cam-btn" onclick="setCameraPreset('inside')">İç Donanım</button>
+            <button class="cam-btn" onclick="setCameraPreset('desk')">Masaüstü</button>
+          </div>
+
+          <div style="display:flex; gap:6px;">
+            <button class="btn accent" style="padding:5px 10px; font-size:11px;" id="btn-view-mode" onclick="toggleRenderDimension()">🧊 3D Aktif</button>
+            <button class="btn" style="padding:5px 10px; font-size:11px;" id="btn-power" onclick="togglePower()">⏻ Güç: Kapalı</button>
+          </div>
+        </div>
+
+        <div id="viewport-3d"></div>
+        <canvas id="build-canvas"></canvas>
+
+        <div class="orbit-hint" id="orbit-hint">🖱️ Sol Tık: 360° Döndür • Tekerlek: Yakınlaş • Sürükle & Bırak: Parça Tak</div>
+
+        <div class="active-order-strip" id="active-order-strip">
+          <span id="strip-order-text">Aktif Sipariş Yok — "Siparişler" sekmesinden bir iş kabul edin.</span>
+          <button class="btn accent" style="padding:4px 10px; font-size:11px;" onclick="switchView('orders')">Sipariş Seç</button>
+        </div>
+      </section>
+
+      <!-- SAĞ PANEL: SİSTEM BİLGİLERİ -->
+      <aside class="panel-right">
+        <div class="panel-head">
+          <span>SİSTEM BİLGİLERİ</span>
+          <span id="tele-status" style="color:var(--text-secondary);">HAZIR DEĞİL</span>
+        </div>
+
+        <div class="tele-grid">
+          <div class="tele-card">
+            <div class="tele-lbl">Sistem Maliyeti</div>
+            <div class="tele-val" style="color:var(--accent-sky);" id="t-price">$0</div>
+          </div>
+          <div class="tele-card">
+            <div class="tele-lbl">Performans Puanı</div>
+            <div class="tele-val" style="color:var(--accent-indigo);" id="t-score">0 PTS</div>
+          </div>
+          <div class="tele-card">
+            <div class="tele-lbl">Ort. Oyun FPS (1440p)</div>
+            <div class="tele-val" style="color:var(--success);" id="t-fps">0 FPS</div>
+          </div>
+          <div class="tele-card">
+            <div class="tele-lbl">Güç Tüketimi</div>
+            <div class="tele-val" id="t-watt">0 / 0W</div>
+          </div>
+          <div class="tele-card">
+            <div class="tele-lbl">CPU Sıcaklığı</div>
+            <div class="tele-val" id="t-cpu-temp">-- °C</div>
+          </div>
+          <div class="tele-card">
+            <div class="tele-lbl">GPU Sıcaklığı</div>
+            <div class="tele-val" id="t-gpu-temp">-- °C</div>
+          </div>
+          <div class="tele-card wide">
+            <div class="tele-lbl">RAM Kapasitesi</div>
+            <div class="tele-val" style="font-size:12px;" id="t-ram">Takılı Değil</div>
+          </div>
+        </div>
+
+        <div class="compat-box" id="compat-box">✓ Parça uyumluluğu kontrol ediliyor...</div>
+
+        <div class="panel-head">
+          <span>TAKILI PARÇALAR & EKİPMAN</span>
+          <span>Seç & Çıkar</span>
+        </div>
+        <div class="inst-list" id="inst-list"></div>
+      </aside>
+    </div>
+
+    <footer class="bottombar">
+      <div style="display:flex; gap:8px;">
+        <button class="btn accent" onclick="buySelectedPart()">+ Satın Al & Tak</button>
+        <button class="btn danger" onclick="removeSelectedPart()">− Parçayı Çıkar</button>
+        <button class="btn" onclick="openSavedBuildsModal()">📂 Kayıtlı Sistemler (<span id="saved-builds-count">0</span>)</button>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" onclick="switchView('benchmark')">🎮 Oyun FPS Testleri</button>
+        <button class="btn" onclick="saveBuildPreset()">💾 Sistemi Kaydet</button>
+        <button class="btn primary" onclick="deliverActiveOrder()">✓ Siparişi Tamamla</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- SEKME 2: SİPARİŞLER -->
+  <div class="view-section" id="view-orders">
+    <div class="sub-container">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <h2 style="font-size:16px;">MÜŞTERİ SİPARİŞ PANOSU</h2>
+          <p style="color:var(--text-secondary); font-size:12px;">Müşteri gereksinimlerine uygun sistemi toplayın, Gaming Benchmark çalıştırıp teslim edin.</p>
+        </div>
+        <button class="btn accent" onclick="generateNewOrders()">↻ Yeni Müşteri Çağır</button>
+      </div>
+      <div class="cards-3col" id="orders-grid"></div>
+    </div>
+  </div>
+
+  <!-- SEKME 3: GAMING BENCHMARK MERKEZİ (16 OYUN) -->
+  <div class="view-section" id="view-benchmark">
+    <div class="sub-container">
+      <div class="bench-controls-top">
+        <div>
+          <h2 style="font-size:15.5px; color:var(--accent-sky);">GAMING BENCHMARK MERKEZİ (16 POPÜLER & YENİ OYUN)</h2>
+          <p style="color:var(--text-secondary); font-size:11.5px;">Takılı CPU, GPU, RAM ve soğutma donanımınıza göre gerçekçi FPS analizi.</p>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select class="filter-select" id="bench-res" onchange="renderGameBenchmarks()">
+            <option value="1080p">Çözünürlük: 1080p (Full HD)</option>
+            <option value="1440p" selected>Çözünürlük: 1440p (2K QHD)</option>
+            <option value="4k">Çözünürlük: 4K (2160p UHD)</option>
+          </select>
+          <select class="filter-select" id="bench-rt" onchange="renderGameBenchmarks()">
+            <option value="off">Ray Tracing: Kapalı</option>
+            <option value="on">Ray Tracing: Açık (Ultra)</option>
+          </select>
+          <select class="filter-select" id="bench-upscale" onchange="renderGameBenchmarks()">
+            <option value="native">Upscaling: Native</option>
+            <option value="quality">DLSS / FSR / XeSS: Kalite</option>
+            <option value="perf">DLSS / FSR / XeSS: Performans</option>
+          </select>
+          <button class="btn primary" onclick="runFullGamingBenchmark()">▶ Tüm Oyunları Test Et & Onayla</button>
+        </div>
+      </div>
+
+      <div class="games-grid" id="games-bench-grid"></div>
+    </div>
+  </div>
+
+  <!-- SEKME 4: MAĞAZAM & EKONOMİ -->
+  <div class="view-section" id="view-shop">
+    <div class="sub-container">
+      <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:16px;">
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <h3 style="font-size:15px; color:var(--accent-sky);">MAĞAZA GELİŞTİRME & KATALOG LİSANSLARI</h3>
+          <div id="upgrades-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+          <h3 style="font-size:15px; color:var(--warning); margin-top:6px;">🏆 BAŞARIMLAR</h3>
+          <div id="achievements-list" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;"></div>
+        </div>
+
+        <div class="soft-card">
+          <h3 style="font-size:15px; color:var(--success);">FİNANSAL RAPOR & KÂR/ZARAR DEFTERİ</h3>
+          <div class="tele-grid" style="padding:4px 0;">
+            <div class="tele-card"><div class="tele-lbl">Toplam Gelir</div><div class="tele-val" style="color:var(--success);" id="fin-rev">$0</div></div>
+            <div class="tele-card"><div class="tele-lbl">Toplam Gider</div><div class="tele-val" style="color:var(--danger);" id="fin-exp">$0</div></div>
+            <div class="tele-card"><div class="tele-lbl">Net Kâr</div><div class="tele-val" style="color:var(--accent-sky);" id="fin-net">$0</div></div>
+            <div class="tele-card"><div class="tele-lbl">Teslim Edilen</div><div class="tele-val" id="fin-done">0</div></div>
+          </div>
+          <div id="ledger-list" style="display:flex; flex-direction:column; gap:5px; max-height:280px; overflow-y:auto;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- KAYITLI SİSTEMLER MODALI -->
+<div class="modal-bg" id="builds-modal">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong style="color:var(--accent-sky);">KAYITLI BİLGİSAYAR SİSTEMLERİ</strong>
+      <button class="btn" style="padding:4px 9px;" onclick="document.getElementById('builds-modal').style.display='none'">✕</button>
+    </div>
+    <div id="saved-builds-container" style="display:flex; flex-direction:column; gap:6px; max-height:260px; overflow-y:auto;"></div>
+  </div>
+</div>
+
+<!-- AYARLAR MODALI -->
+<div class="modal-bg" id="settings-modal">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong style="color:var(--accent-sky);">OYUN AYARLARI</strong>
+      <button class="btn" style="padding:4px 9px;" onclick="document.getElementById('settings-modal').style.display='none'">✕</button>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span>Atölye Ses Efektleri</span>
+      <button class="btn" id="opt-sound" onclick="toggleSound()">Açık</button>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span>Oyunu Kaydet</span>
+      <button class="btn accent" onclick="persistGame()">Kaydet</button>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span>Tüm Kariyeri Sıfırla</span>
+      <button class="btn danger" onclick="hardReset()">Sıfırla</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ==================== 1. 15 KATEGORİLİ GERÇEK DONANIM VERİTABANI ====================
+const CATEGORIES = [
+  { id: 'cpu', label: '1. CPU' },
+  { id: 'gpu', label: '2. GPU' },
+  { id: 'mobo', label: '3. Anakart' },
+  { id: 'ram', label: '4. RAM' },
+  { id: 'ssd', label: '5. SSD' },
+  { id: 'hdd', label: '6. HDD' },
+  { id: 'case', label: '7. Kasa' },
+  { id: 'psu', label: '8. PSU' },
+  { id: 'air', label: '9. Hava Soğutma' },
+  { id: 'aio', label: '10. Sıvı Soğutma' },
+  { id: 'fan', label: '11. Kasa Fanları' },
+  { id: 'paste', label: '12. Termal Macun' },
+  { id: 'acc', label: '13. Kasa Aksesuar' },
+  { id: 'monitor', label: '14. Monitör' },
+  { id: 'periph', label: '15. Klavye & Mouse' }
+];
+
+const HARDWARE_DB = {
+  cpu: [
+    { id: 'c1', name: 'Intel Core i3-14100F', brand: 'Intel', year: 2024, socket: 'LGA1700', unlockLvl: 1, price: 115, score: 1400, watt: 65, heat: 56, seller: 'Vatan Bilgisayar', url: 'https://www.vatanbilgisayar.com/arama/i3-14100F/', spec: 'LGA1700 • 4 Çekirdek • 4.7GHz • 65W' },
+    { id: 'c2', name: 'AMD Ryzen 5 7600X', brand: 'AMD', year: 2023, socket: 'AM5', unlockLvl: 1, price: 219, score: 2050, watt: 105, heat: 64, seller: 'Gaming.Gen.TR', url: 'https://www.gaming.gen.tr/?s=Ryzen+5+7600X&post_type=product', spec: 'AM5 • 6 Çekirdek • 5.3GHz • 105W' },
+    { id: 'c3', name: 'Intel Core i5-14600K', brand: 'Intel', year: 2024, socket: 'LGA1700', unlockLvl: 1, price: 295, score: 2550, watt: 125, heat: 70, seller: 'İtopya', url: 'https://www.itopya.com/Arama?q=14600K', spec: 'LGA1700 • 14 Çekirdek • 5.3GHz • 125W' },
+    { id: 'c4', name: 'AMD Ryzen 7 9800X3D', brand: 'AMD', year: 2025, socket: 'AM5', unlockLvl: 2, price: 479, score: 3500, watt: 120, heat: 62, seller: 'İncehesap', url: 'https://www.incehesap.com/arama/9800X3D/', spec: 'AM5 • 8 Çekirdek 3D V-Cache • 5.2GHz' },
+    { id: 'c5', name: 'Intel Core Ultra 9 285K', brand: 'Intel', year: 2025, socket: 'LGA1851', unlockLvl: 3, price: 589, score: 4100, watt: 175, heat: 74, seller: 'Amazon Türkiye', url: 'https://www.amazon.com.tr/s?k=Core+Ultra+9+285K', spec: 'LGA1851 • 24 Çekirdek • 5.7GHz • AI NPU' },
+    { id: 'c6', name: 'AMD Ryzen 9 9950X', brand: 'AMD', year: 2025, socket: 'AM5', unlockLvl: 3, price: 649, score: 4300, watt: 170, heat: 76, seller: 'Hepsiburada', url: 'https://www.hepsiburada.com/ara?q=Ryzen+9+9950X', spec: 'AM5 • 16 Çekirdek / 32 İzlek • 5.7GHz' }
+  ],
+  gpu: [
+    { id: 'g1', name: 'ASUS Dual GeForce RTX 4060 8GB', brand: 'ASUS', chip: 'NVIDIA', year: 2024, unlockLvl: 1, price: 299, score: 2300, watt: 115, heat: 58, fans: 2, seller: 'Gaming.Gen.TR', url: 'https://www.gaming.gen.tr/?s=RTX+4060&post_type=product', spec: '8GB GDDR6 • DLSS 3 • 115W' },
+    { id: 'g2', name: 'Sapphire Pulse AMD RX 7800 XT', brand: 'AMD', chip: 'AMD', year: 2024, unlockLvl: 1, price: 499, score: 3450, watt: 263, heat: 65, fans: 3, seller: 'İncehesap', url: 'https://www.incehesap.com/arama/RX+7800+XT/', spec: '16GB GDDR6 • FSR 3 • 263W' },
+    { id: 'g3', name: 'MSI Gaming X RTX 4070 Ti Super', brand: 'MSI', chip: 'NVIDIA', year: 2024, unlockLvl: 2, price: 799, score: 4700, watt: 285, heat: 64, fans: 3, seller: 'İtopya', url: 'https://www.itopya.com/Arama?q=RTX+4070+Ti+Super', spec: '16GB GDDR6X • Ray Tracing • 285W' },
+    { id: 'g4', name: 'Gigabyte Radeon RX 9070 XT', brand: 'Gigabyte', chip: 'AMD', year: 2025, unlockLvl: 2, price: 699, score: 5100, watt: 290, heat: 63, fans: 3, seller: 'Vatan Bilgisayar', url: 'https://www.vatanbilgisayar.com/arama/RX+9070+XT/', spec: '16GB GDDR6 • RDNA 4 • FSR 4' },
+    { id: 'g5', name: 'MSI Vanguard GeForce RTX 5080', brand: 'MSI', chip: 'NVIDIA', year: 2025, unlockLvl: 3, price: 1199, score: 6600, watt: 360, heat: 67, fans: 3, seller: 'Amazon Türkiye', url: 'https://www.amazon.com.tr/s?k=RTX+5080', spec: '16GB GDDR7 • DLSS 4 • 360W' },
+    { id: 'g6', name: 'ASUS ROG Astral RTX 5090 OC', brand: 'ASUS', chip: 'NVIDIA', year: 2025, unlockLvl: 3, price: 2199, score: 8900, watt: 575, heat: 72, fans: 3, seller: 'Teknosa', url: 'https://www.teknosa.com/arama/?s=RTX+5090', spec: '32GB GDDR7 • 512-bit • Flagship' }
+  ],
+  mobo: [
+    { id: 'm1', name: 'ASUS PRIME H610M-K D4', brand: 'ASUS', year: 2023, socket: 'LGA1700', ramType: 'DDR4', unlockLvl: 1, price: 99, score: 200, watt: 25, seller: 'Hepsiburada', url: 'https://www.hepsiburada.com/ara?q=ASUS+PRIME+H610M-K', spec: 'LGA1700 • DDR4 • Micro-ATX' },
+    { id: 'm2', name: 'MSI MAG B650 Tomahawk WiFi', brand: 'MSI', year: 2024, socket: 'AM5', ramType: 'DDR5', unlockLvl: 1, price: 199, score: 420, watt: 35, seller: 'Amazon Türkiye', url: 'https://www.amazon.com.tr/s?k=MSI+B650+Tomahawk', spec: 'AM5 • DDR5 • PCIe 4.0 ATX' },
+    { id: 'm3', name: 'Gigabyte Z890 AORUS Elite WiFi7', brand: 'Gigabyte', year: 2025, socket: 'LGA1851', ramType: 'DDR5', unlockLvl: 2, price: 289, score: 560, watt: 40, seller: 'İtopya', url: 'https://www.itopya.com/Arama?q=Z890+AORUS', spec: 'LGA1851 • DDR5 • WiFi 7' },
+    { id: 'm4', name: 'ASRock X870E Taichi', brand: 'ASRock', year: 2025, socket: 'AM5', ramType: 'DDR5', unlockLvl: 3, price: 429, score: 750, watt: 45, seller: 'İncehesap', url: 'https://www.incehesap.com/arama/X870E+Taichi/', spec: 'AM5 • DDR5 • PCIe 5.0 E-ATX' }
+  ],
+  ram: [
+    { id: 'r1', name: 'Kingston Fury Beast 16GB DDR4', brand: 'Kingston', year: 2023, ramType: 'DDR4', gb: 16, sticks: 2, unlockLvl: 1, price: 49, score: 450, watt: 8, seller: 'Trendyol', url: 'https://www.trendyol.com/sr?q=Kingston+Fury+16GB+DDR4', spec: '2x8GB • DDR4-3200 CL16' },
+    { id: 'r2', name: 'G.Skill Trident Z5 Neo 32GB RGB', brand: 'G.Skill', year: 2024, ramType: 'DDR5', gb: 32, sticks: 2, unlockLvl: 1, price: 129, score: 950, watt: 14, seller: 'Gaming.Gen.TR', url: 'https://www.gaming.gen.tr/?s=Trident+Z5+32GB&post_type=product', spec: '2x16GB • DDR5-6000 CL30' },
+    { id: 'r3', name: 'Corsair Dominator Titanium 64GB', brand: 'Corsair', year: 2025, ramType: 'DDR5', gb: 64, sticks: 4, unlockLvl: 2, price: 269, score: 1500, watt: 20, seller: 'Amazon Türkiye', url: 'https://www.amazon.com.tr/s?k=Corsair+Dominator+Titanium+64GB', spec: '4x16GB • DDR5-6600 RGB' }
+  ],
+  ssd: [
+    { id: 's1', name: 'WD Blue SN580 1TB NVMe', brand: 'WD', year: 2024, unlockLvl: 1, price: 69, score: 420, watt: 5, seller: 'Amazon Türkiye', url: 'https://www.amazon.com.tr/s?k=WD+Blue+SN580+1TB', spec: 'M.2 PCIe 4.0 • 4150 MB/s' },
+    { id: 's2', name: 'Samsung 990 PRO 2TB NVMe', brand: 'Samsung', year: 2024, unlockLvl: 1, price: 169, score: 780, watt: 7, seller: 'Hepsiburada', url: 'https://www.hepsiburada.com/ara?q=Samsung+990+PRO+2TB', spec: 'M.2 PCIe 4.0 • 7450 MB/s' },
+    { id: 's3', name: 'Crucial T705 4TB Gen5 NVMe', brand: 'Crucial', year: 2025, unlockLvl: 2, price: 419, score: 1250, watt: 11, seller: 'Vatan Bilgisayar', url: 'https://www.vatanbilgisayar.com/arama/Crucial+T705/', spec: 'M.2 PCIe 5.0 • 14500 MB/s' }
+  ],
+  hdd: [
+    { id: 'h1', name: 'WD Blue 2TB 7200RPM HDD', brand: 'WD', year: 2023, unlockLvl: 1, price: 59, score: 120, watt: 6, seller: 'Trendyol', url: 'https://www.trendyol.com/sr?q=WD+Blue+2TB+HDD', spec: '3.5" SATA • 7200 RPM • 256MB Cache' },
+    { id: 'h2', name: 'Seagate BarraCuda 4TB HDD', brand: 'Seagate', year: 2024, unlockLvl: 1, price: 95, score: 180, watt: 8, seller: 'Hepsiburada', url: 'https://www.hepsiburada.com/ara?q=Seagate+4TB+HDD', spec: '3.5" SATA • Arşiv Depolama' }
+  ],
+  case: [
+    { id: 'ca1', name: 'NZXT H5 Flow RGB Siyah', brand: 'NZXT', year: 2024, unlockLvl: 1, price: 99, score: 240, body: '#141b2b', trim: '#38bdf8', seller: 'İtopya', url: 'https://www.itopya.com/Arama?q=NZXT+H5+Flow', spec: 'Mid-Tower • Yüksek Hava Akışı' },
+    { id: 'ca2', name: 'Lian Li O11 Vision Compact', brand: 'Lian Li', year: 2025, unlockLvl: 2, price: 159, score: 450, body: '#1b2438', trim: '#2dd4bf', seller: 'İncehesap', url: 'https://www.incehesap.com/arama/Lian+Li+O11/', spec: '3 Taraflı Temperli Cam' },
+    { id: 'ca3', name: 'Fractal Design North XL', brand: 'Fractal Design', year: 2025, unlockLvl: 2, price: 189, score: 520, body: '#171c26', trim: '#fbbf24', seller: 'Amazon Türkiye', url: 'https://www.amazon.com.tr/s?k=Fractal+Design+North', spec: 'Doğal Ahşap Ön Panel • E-ATX' }
+  ],
+  psu: [
+    { id: 'p1', name: 'Corsair CX650 650W Bronze', brand: 'Corsair', year: 2024, capWatt: 650, unlockLvl: 1, price: 79, score: 220, seller: 'Gaming.Gen.TR', url: 'https://www.gaming.gen.tr/?s=Corsair+CX650&post_type=product', spec: '650W • 80+ Bronze' },
+    { id: 'p2', name: 'MSI MAG A850GL PCIe5 Gold', brand: 'MSI', year: 2024, capWatt: 850, unlockLvl: 1, price: 139, score: 380, seller: 'Amazon Türkiye', url: 'https://www.amazon.com.tr/s?k=MSI+MAG+A850GL', spec: '850W • ATX 3.1 • 12V-2x6' },
+    { id: 'p3', name: 'be quiet! Dark Power Pro 13 1300W', brand: 'be quiet!', year: 2025, capWatt: 1300, unlockLvl: 3, price: 349, score: 650, seller: 'İncehesap', url: 'https://www.incehesap.com/arama/be+quiet+Dark+Power/', spec: '1300W • 80+ Titanium Dijital' }
+  ],
+  air: [
+    { id: 'ar1', name: 'DeepCool AK400 Digital', brand: 'DeepCool', year: 2024, coolingPower: 18, isAio: false, unlockLvl: 1, price: 45, score: 260, watt: 6, seller: 'Hepsiburada', url: 'https://www.hepsiburada.com/ara?q=DeepCool+AK400', spec: '120mm Kule • Sıcaklık Göstergeli' },
+    { id: 'ar2', name: 'be quiet! Dark Rock Pro 5', brand: 'be quiet!', year: 2024, coolingPower: 26, isAio: false, unlockLvl: 2, price: 99, score: 440, watt: 8, seller: 'Amazon Türkiye', url: 'https://www.amazon.com.tr/s?k=Dark+Rock+Pro+5', spec: 'Çift Kule • 270W TDP Sessiz' }
+  ],
+  aio: [
+    { id: 'ai1', name: 'Arctic Liquid Freezer III 240', brand: 'Arctic', year: 2024, coolingPower: 30, isAio: true, unlockLvl: 1, price: 109, score: 580, watt: 14, seller: 'Amazon Türkiye', url: 'https://www.amazon.com.tr/s?k=Arctic+Liquid+Freezer+III', spec: '240mm Radyatör • VRM Fanlı' },
+    { id: 'ai2', name: 'NZXT Kraken Elite 360 RGB', brand: 'NZXT', year: 2025, coolingPower: 40, isAio: true, unlockLvl: 2, price: 279, score: 950, watt: 22, seller: 'İtopya', url: 'https://www.itopya.com/Arama?q=Kraken+Elite+360', spec: '360mm AIO • IPS LCD Pompa Ekranı' }
+  ],
+  fan: [
+    { id: 'f1', name: 'Lian Li UNI FAN SL-INF 3x120mm', brand: 'Lian Li', year: 2024, unlockLvl: 1, price: 99, score: 220, watt: 12, seller: 'İncehesap', url: 'https://www.incehesap.com/arama/Lian+Li+SL+INF/', spec: '3-Pack ARGB • Sonsuzluk Aynası' },
+    { id: 'f2', name: 'Corsair iCUE LINK QX120 3x', brand: 'Corsair', year: 2025, unlockLvl: 2, price: 139, score: 310, watt: 15, seller: 'Vatan Bilgisayar', url: 'https://www.vatanbilgisayar.com/arama/Corsair+QX120/', spec: 'Manyetik Kablosuz Bağlantı • RGB' }
+  ],
+  paste: [
+    { id: 'tp1', name: 'Arctic MX-6 Yüksek Performans', brand: 'Arctic', year: 2024, coolBonus: 4, unlockLvl: 1, price: 12, score: 80, watt: 0, seller: 'Amazon Türkiye', url: 'https://www.amazon.com.tr/s?k=Arctic+MX-6', spec: '4g • Düşük Termal Direnç' },
+    { id: 'tp2', name: 'Thermal Grizzly Kryonaut Extreme', brand: 'Thermal Grizzly', year: 2024, coolBonus: 7, unlockLvl: 2, price: 24, score: 150, watt: 0, seller: 'Hepsiburada', url: 'https://www.hepsiburada.com/ara?q=Thermal+Grizzly+Kryonaut', spec: '14.2 W/mK • Overclock Sınıfı' }
+  ],
+  acc: [
+    { id: 'ac1', name: 'Lian Li Strimer Plus V2 24-Pin', brand: 'Lian Li', year: 2024, unlockLvl: 1, price: 65, score: 180, watt: 8, seller: 'Gaming.Gen.TR', url: 'https://www.gaming.gen.tr/?s=Lian+Li+Strimer&post_type=product', spec: 'Adreslenebilir RGB Güç Uzatma Kablosu' },
+    { id: 'ac2', name: 'Cooler Master Dikey GPU Tutucu', brand: 'Cooler Master', year: 2024, unlockLvl: 2, price: 75, score: 210, watt: 0, seller: 'İtopya', url: 'https://www.itopya.com/Arama?q=Dikey+Ekran+Karti+Tutucu', spec: 'PCIe 4.0 Riser Kablo Dahil' }
+  ],
+  monitor: [
+    { id: 'mn1', name: 'ASUS ROG Swift 27" 240Hz OLED', brand: 'ASUS', year: 2025, unlockLvl: 1, price: 799, score: 450, watt: 0, seller: 'Vatan Bilgisayar', url: 'https://www.vatanbilgisayar.com/arama/ROG+Swift+OLED/', spec: '2560x1440 • 0.03ms • G-SYNC' },
+    { id: 'mn2', name: 'Samsung Odyssey Neo G8 32" 4K', brand: 'Samsung', year: 2024, unlockLvl: 2, price: 949, score: 520, watt: 0, seller: 'Teknosa', url: 'https://www.teknosa.com/arama/?s=Odyssey+Neo+G8', spec: '3840x2160 • 240Hz Mini-LED' }
+  ],
+  periph: [
+    { id: 'pr1', name: 'Logitech G Pro X Superlight 2 + G Pro TKL', brand: 'Logitech', year: 2024, unlockLvl: 1, price: 279, score: 240, watt: 0, seller: 'Amazon Türkiye', url: 'https://www.amazon.com.tr/s?k=Logitech+G+Pro+X+Superlight+2', spec: 'LIGHTSPEED Kablosuz Espor Seti' },
+    { id: 'pr2', name: 'Corsair K70 RGB PRO + M75 Air', brand: 'Corsair', year: 2025, unlockLvl: 2, price: 259, score: 230, watt: 0, seller: 'İtopya', url: 'https://www.itopya.com/Arama?q=Corsair+K70+RGB', spec: 'OPX Optik Mekanik + 60g Ultra Hafif Mouse' }
+  ]
+};
+
+// ==================== 2. 16 GÜNCEL OYUN KATALOĞU ====================
+const GAMES_CATALOG = [
+  { name: 'Cyberpunk 2077', year: 2020, rt: true, upscale: 'DLSS 3.5 / FSR 3 / XeSS', gpuWeight: 1.05, cpuWeight: 0.35, baseMult: 0.78 },
+  { name: 'GTA V Enhanced', year: 2025, rt: true, upscale: 'DLSS 3 / FSR 3', gpuWeight: 0.85, cpuWeight: 0.45, baseMult: 1.18 },
+  { name: 'Counter-Strike 2', year: 2023, rt: false, upscale: 'FSR 2 / Reflex', gpuWeight: 0.65, cpuWeight: 0.85, baseMult: 2.15 },
+  { name: 'Fortnite (UE5)', year: 2024, rt: true, upscale: 'DLSS / TSR / XeSS', gpuWeight: 0.88, cpuWeight: 0.62, baseMult: 1.35 },
+  { name: 'Call of Duty: Black Ops 6', year: 2024, rt: false, upscale: 'DLSS / FSR 3 / XeSS', gpuWeight: 0.92, cpuWeight: 0.55, baseMult: 1.28 },
+  { name: 'Black Myth: Wukong', year: 2024, rt: true, upscale: 'DLSS 3 / FSR 3 / XeSS', gpuWeight: 1.12, cpuWeight: 0.32, baseMult: 0.68 },
+  { name: 'Crimson Desert', year: 2025, rt: true, upscale: 'DLSS 3 / FSR 3', gpuWeight: 1.04, cpuWeight: 0.40, baseMult: 0.82 },
+  { name: 'Arc Raiders', year: 2025, rt: true, upscale: 'DLSS 3 / FSR 3', gpuWeight: 0.95, cpuWeight: 0.48, baseMult: 1.05 },
+  { name: 'Marvel Rivals', year: 2024, rt: false, upscale: 'DLSS / FSR 3 / XeSS', gpuWeight: 0.85, cpuWeight: 0.58, baseMult: 1.32 },
+  { name: "Assassin's Creed Shadows", year: 2025, rt: true, upscale: 'DLSS 3 / FSR 3 / XeSS', gpuWeight: 1.05, cpuWeight: 0.42, baseMult: 0.79 },
+  { name: 'Forza Horizon 6', year: 2026, rt: true, upscale: 'DLSS 4 / FSR 3', gpuWeight: 0.96, cpuWeight: 0.44, baseMult: 1.02 },
+  { name: 'Resident Evil Requiem', year: 2026, rt: true, upscale: 'DLSS / FSR 3', gpuWeight: 0.94, cpuWeight: 0.40, baseMult: 1.06 },
+  { name: 'Clair Obscur: Expedition 33', year: 2025, rt: true, upscale: 'DLSS / TSR / XeSS', gpuWeight: 0.98, cpuWeight: 0.38, baseMult: 0.92 },
+  { name: 'DOOM: The Dark Ages', year: 2025, rt: true, upscale: 'DLSS 4 / FSR 3', gpuWeight: 0.92, cpuWeight: 0.52, baseMult: 1.24 },
+  { name: 'Alan Wake 2', year: 2023, rt: true, upscale: 'DLSS 3.5 / FSR 3', gpuWeight: 1.15, cpuWeight: 0.30, baseMult: 0.64 },
+  { name: 'Red Dead Redemption 2', year: 2019, rt: false, upscale: 'DLSS / FSR 2', gpuWeight: 0.90, cpuWeight: 0.42, baseMult: 1.12 }
+];
+
+const CUSTOMER_ARCHETYPES = [
+  { type: 'Ofis & Günlük', names: ['Mehmet A.', 'Ayşe K.'], purpose: 'Hızlı çoklu görev ve ofis üretkenliği', prefBrand: 'Intel', minRam: 16, minFps: 55, budgetMin: 800, budgetMax: 1200, days: 2 },
+  { type: 'Oyuncu (Gaming)', names: ['Kerem Y.', 'Zeynep Ö.'], purpose: '1440p yüksek ayarlarda akıcı AAA oyunlar', prefBrand: 'AMD', minRam: 16, minFps: 110, budgetMin: 1400, budgetMax: 2100, days: 3 },
+  { type: 'Yayıncı (Streamer)', names: ['Selin V.', 'Emre G.'], purpose: '1080p60 yayın + rekabetçi FPS', prefBrand: 'NVIDIA', minRam: 32, minFps: 145, budgetMin: 2100, budgetMax: 2900, days: 4 },
+  { type: '4K & Render Stüdyo', names: ['Ozan M.', 'Ceren P.'], purpose: '4K video kurgu, 3D render ve Ray Tracing', prefBrand: 'NVIDIA', minRam: 64, minFps: 175, budgetMin: 3200, budgetMax: 4800, days: 5 }
+];
+
+const SHOP_UPGRADES = [
+  { id: 'u1', name: 'Donanım Tedarik Lisansı Seviye 2', desc: 'Orta-Üst segment parçaların (RTX 4070 Ti Super, RX 9070 XT, Ryzen 7 9800X3D) kilidini açar.', cost: 1800, unlockLvl: 2 },
+  { id: 'u2', name: 'Flagship Stüdyo Lisansı Seviye 3', desc: 'En üst seviye parçaların (RTX 5080, RTX 5090, Core Ultra 9 285K) kilidini açar.', cost: 4200, unlockLvl: 3 },
+  { id: 'u3', name: 'İkinci Montaj Masası & Vitrin', desc: 'Müşteri memnuniyeti bonusunu %25 artırır ve itibar kazandırır.', cost: 1500, repBonus: 5 }
+];
+
+const ACHIEVEMENTS = [
+  { id: 'a1', title: 'İlk Teslimat', desc: 'İlk müşteri siparişini başarıyla tamamla.' },
+  { id: 'a2', title: '240Hz Espor Canavarı', desc: 'Counter-Strike 2 testinde 240+ FPS elde et.' },
+  { id: 'a3', title: 'Teknoloji Patronu', desc: 'Mağaza kasasında $15,000 nakit biriktir.' },
+  { id: 'a4', title: 'Stüdyo Ustası', desc: 'Mağaza seviyesini 3. seviyeye yükselt.' }
+];
+
+// ==================== 3. OYUN DURUMU ====================
+let game = {
+  mode: 'career',
+  is3D: true,
+  money: 10000,
+  day: 1,
+  level: 1,
+  rep: 10,
+  xp: 0,
+  completedCount: 0,
+  totalRevenue: 0,
+  totalExpense: 0,
+  ledger: [],
+  purchasedUpgrades: [],
+  unlockedAchievements: [],
+  orders: [],
+  activeOrderId: null,
+  savedBuilds: [],
+  activeCat: 'cpu',
+  selectedStorePart: HARDWARE_DB.cpu[0],
+  selectedSlot: 'cpu',
+  rgbColor: '#38bdf8',
+  poweredOn: false,
+  benchValidated: false,
+  soundOn: true,
+  build: {
+    case: HARDWARE_DB.case[0],
+    mobo: null, cpu: null, cooling: null, ram: null, gpu: null,
+    storage: null, psu: null, fan: null, paste: null, acc: null, monitor: null, periph: null
+  }
+};
+
+let bannerIndex = 0;
+let draggedData = null;
+let fanAngle = 0;
+
+// ==================== 4. ANA MENÜ VİTRİN RENDER ====================
+function getPartIconSVG(cat, color = '#38bdf8') {
+  return `<svg width="46" height="36" viewBox="0 0 48 36">
+    <rect x="6" y="4" width="36" height="28" rx="6" fill="#131c30" stroke="${color}" stroke-width="1.6"/>
+    <circle cx="16" cy="18" r="5" fill="none" stroke="${color}" stroke-width="1.3"/>
+    <line x1="25" y1="13" x2="37" y2="13" stroke="${color}" stroke-width="2"/>
+    <line x1="25" y1="19" x2="34" y2="19" stroke="#94a3b8" stroke-width="1.6"/>
+  </svg>`;
+}
+
+function renderStorefrontMenu() {
+  document.getElementById('menu-lvl').textContent = game.level;
+  document.getElementById('menu-cash').textContent = game.money;
+
+  const featuredItems = [
+    { cat: 'gpu', item: HARDWARE_DB.gpu[5], badge: 'ÖNE ÇIKAN FLAGSHIP GPU' },
+    { cat: 'cpu', item: HARDWARE_DB.cpu[3], badge: 'OYUNCULARIN FAVORİ İŞLEMCİSİ' },
+    { cat: 'monitor', item: HARDWARE_DB.monitor[0], badge: '240HZ OLED ESPOR MONİTÖRÜ' }
+  ];
+  const f = featuredItems[bannerIndex % featuredItems.length];
+  document.getElementById('featured-banner').innerHTML = `
+    <div style="background:#0d1322; border-radius:14px; height:105px; display:flex; align-items:center; justify-content:center;">
+      ${getPartIconSVG(f.cat, '#38bdf8')}
+    </div>
+    <div>
+      <span class="banner-tag">${f.badge} • ${f.item.brand.toUpperCase()}</span>
+      <h2 style="font-size:19px; font-weight:800;">${f.item.name}</h2>
+      <p style="color:var(--text-secondary); font-size:12.5px; margin-top:4px;">${f.item.spec} — Satıcı: <strong>${f.item.seller}</strong></p>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
+      <div style="font-size:20px; font-weight:900; color:var(--accent-sky);">$${f.item.price}</div>
+      <div style="display:flex; gap:8px;">
+        <a class="ext-link" href="${f.item.url}" target="_blank" rel="noopener noreferrer">ÜRÜNÜ İNCELE ↗</a>
+        <button class="btn accent" onclick="cycleBanner()">Sonraki Vitrin →</button>
+      </div>
+    </div>
+  `;
+
+  const showcasePicks = [
+    { cat: 'gpu', item: HARDWARE_DB.gpu[4] },
+    { cat: 'cpu', item: HARDWARE_DB.cpu[4] },
+    { cat: 'mobo', item: HARDWARE_DB.mobo[3] },
+    { cat: 'ram', item: HARDWARE_DB.ram[2] },
+    { cat: 'aio', item: HARDWARE_DB.aio[1] },
+    { cat: 'ssd', item: HARDWARE_DB.ssd[2] }
+  ];
+  const sGrid = document.getElementById('showcase-grid');
+  sGrid.innerHTML = '';
+  showcasePicks.forEach(entry => {
+    const c = document.createElement('div');
+    c.className = 'hw-showcase-card';
+    c.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:10px; font-weight:700; color:var(--accent-teal);">${entry.item.brand} • ${entry.item.year}</span>
+        <strong style="color:var(--accent-sky);">$${entry.item.price}</strong>
+      </div>
+      <div style="font-weight:700; font-size:12px;">${entry.item.name}</div>
+      <div style="font-size:10.5px; color:var(--text-secondary);">${entry.item.spec}</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+        <span style="font-size:10px; color:var(--text-secondary);">${entry.item.seller}</span>
+        <a class="ext-link" href="${entry.item.url}" target="_blank" rel="noopener noreferrer">ÜRÜNÜ İNCELE ↗</a>
+      </div>
+    `;
+    sGrid.appendChild(c);
+  });
+
+  const deals = [HARDWARE_DB.gpu[1], HARDWARE_DB.cpu[1], HARDWARE_DB.ssd[1]];
+  document.getElementById('menu-deals-list').innerHTML = deals.map(d => `
+    <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-card); padding:7px 10px; border-radius:10px;">
+      <div>
+        <div style="font-weight:700; font-size:11.5px;">${d.name}</div>
+        <div style="font-size:10px; color:var(--text-secondary);">${d.seller} • $${d.price}</div>
+      </div>
+      <a class="ext-link" href="${d.url}" target="_blank" rel="noopener noreferrer">ÜRÜNÜ İNCELE ↗</a>
+    </div>
+  `).join('');
+
+  document.getElementById('menu-games-preview').innerHTML = GAMES_CATALOG.slice(0, 3).map(g => `
+    <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-card); padding:7px 10px; border-radius:10px;">
+      <div>
+        <div style="font-weight:700; font-size:11.5px;">${g.name} (${g.year})</div>
+        <div style="font-size:10px; color:var(--text-secondary);">${g.upscale} • ${g.rt ? 'Ray Tracing' : 'Raster'}</div>
+      </div>
+      <button class="btn accent" style="padding:4px 8px; font-size:10.5px;" onclick="launchMode('benchmark')">Test Et</button>
+    </div>
+  `).join('');
+}
+
+function cycleBanner() {
+  bannerIndex++;
+  renderStorefrontMenu();
+}
+
+// ==================== 5. SES & BİLDİRİM ====================
+let audioCtx = null;
+function beep(freq = 540, dur = 0.08, type = 'sine') {
+  if (!game.soundOn) return;
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.07, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(); o.stop(audioCtx.currentTime + dur);
+}
+
+function toast(msg, err = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderColor = err ? 'rgba(251, 113, 133, 0.55)' : 'rgba(56, 189, 248, 0.45)';
+  t.style.display = 'block';
+  clearTimeout(t._tm);
+  t._tm = setTimeout(() => { t.style.display = 'none'; }, 2800);
+}
+
+function recordFinance(label, amount) {
+  if (game.mode === 'free') return;
+  if (amount >= 0) game.totalRevenue += amount;
+  else game.totalExpense += Math.abs(amount);
+  game.ledger.unshift({ day: game.day, label, amount });
+  if (game.ledger.length > 25) game.ledger.pop();
+}
+
+// ==================== 6. MOD GEÇİŞLERİ VE KAYIT ====================
+function checkSaveSlot() {
+  const raw = localStorage.getItem('ultimate_pc_sim_save');
+  const btn = document.getElementById('btn-menu-continue');
+  const st = document.getElementById('menu-save-status');
+  if (raw) {
+    btn.disabled = false;
+    st.textContent = 'Hazır';
+  }
+}
+
+function launchMode(mode) {
+  beep(640, 0.1);
+  game.mode = (mode === 'free' || mode === 'benchmark') ? 'free' : 'career';
+  game.money = game.mode === 'free' ? 999999 : 10000;
+  game.day = 1;
+  game.level = game.mode === 'free' ? 3 : 1;
+  game.rep = 10;
+  game.xp = 0;
+  game.completedCount = 0;
+  game.totalRevenue = 0;
+  game.totalExpense = 0;
+  game.ledger = [];
+  game.purchasedUpgrades = game.mode === 'free' ? ['u1', 'u2'] : [];
+  game.activeOrderId = null;
+  game.benchValidated = false;
+  game.poweredOn = false;
+  game.build = {
+    case: HARDWARE_DB.case[0], mobo: null, cpu: null, cooling: null, ram: null, gpu: null,
+    storage: null, psu: null, fan: null, paste: null, acc: null, monitor: null, periph: null
+  };
+
+  generateNewOrders(true);
+  document.getElementById('main-menu').style.display = 'none';
+  document.getElementById('app-shell').style.display = 'flex';
+  init3DScene();
+  resizeViewports();
+  initCategoryBar();
+  if (mode === 'benchmark') switchView('benchmark');
+  else switchView('workshop');
+}
+
+function loadSavedState() {
+  const raw = localStorage.getItem('ultimate_pc_sim_save');
+  if (!raw) return;
+  try {
+    Object.assign(game, JSON.parse(raw));
+    game.poweredOn = false;
+    document.getElementById('main-menu').style.display = 'none';
+    document.getElementById('app-shell').style.display = 'flex';
+    init3DScene();
+    resizeViewports();
+    initCategoryBar();
+    switchView('workshop');
+    toast('Kayıtlı ilerleme yüklendi.');
+  } catch (e) {
+    toast('Kayıt dosyası okunamadı.', true);
+  }
+}
+
+function persistGame() {
+  localStorage.setItem('ultimate_pc_sim_save', JSON.stringify(game));
+  beep(680, 0.08);
+  toast('Oyun verileri kaydedildi.');
+}
+
+function hardReset() {
+  localStorage.removeItem('ultimate_pc_sim_save');
+  toast('Kayıt sıfırlandı.');
+  backToMainMenu();
+}
+
+function backToMainMenu() {
+  persistGame();
+  document.getElementById('app-shell').style.display = 'none';
+  document.getElementById('main-menu').style.display = 'flex';
+  checkSaveSlot();
+  renderStorefrontMenu();
+}
+
+function switchView(viewName) {
+  beep(480, 0.05);
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
+  document.querySelectorAll('.view-section').forEach(v => v.classList.toggle('active', v.id === 'view-' + viewName));
+  if (viewName === 'workshop') {
+    setTimeout(resizeViewports, 30);
+  }
+  if (viewName === 'benchmark') renderGameBenchmarks();
+  renderAllUI();
+}
+
+function openSettingsModal() { document.getElementById('settings-modal').style.display = 'flex'; }
+function toggleSound() {
+  game.soundOn = !game.soundOn;
+  document.getElementById('opt-sound').textContent = game.soundOn ? 'Açık' : 'Kapalı';
+}
+
+// ==================== 7. 15 KATEGORİLİ MAĞAZA & FİLTRELEME ====================
+function initCategoryBar() {
+  const bar = document.getElementById('cat-bar');
+  bar.innerHTML = '';
+  CATEGORIES.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'cat-pill' + (game.activeCat === c.id ? ' active' : '');
+    btn.textContent = c.label;
+    btn.onclick = () => setCategory(c.id);
+    bar.appendChild(btn);
+  });
+  populateBrandFilter();
+}
+
+function populateBrandFilter() {
+  const sel = document.getElementById('filter-brand');
+  const items = HARDWARE_DB[game.activeCat] || [];
+  const brands = [...new Set(items.map(i => i.brand))];
+  sel.innerHTML = '<option value="ALL">Tüm Markalar</option>' + brands.map(b => `<option value="${b}">${b}</option>`).join('');
+}
+
+function setCategory(cat) {
+  game.activeCat = cat;
+  game.selectedStorePart = HARDWARE_DB[cat][0];
+  initCategoryBar();
+  renderStoreList();
+}
+
+function renderStoreList() {
+  const list = document.getElementById('store-list');
+  list.innerHTML = '';
+  let items = [...(HARDWARE_DB[game.activeCat] || [])];
+
+  const brandVal = document.getElementById('filter-brand').value;
+  if (brandVal !== 'ALL') items = items.filter(i => i.brand === brandVal);
+
+  const sortVal = document.getElementById('filter-sort').value;
+  if (sortVal === 'price-asc') items.sort((a, b) => a.price - b.price);
+  if (sortVal === 'price-desc') items.sort((a, b) => b.price - a.price);
+  if (sortVal === 'perf-desc') items.sort((a, b) => (b.score || 0) - (a.score || 0));
+  if (sortVal === 'year-desc') items.sort((a, b) => (b.year || 2024) - (a.year || 2024));
+
+  document.getElementById('cat-count-lbl').textContent = `${items.length} Ürün`;
+
+  items.forEach(part => {
+    const unlocked = game.mode === 'free' || part.unlockLvl <= game.level;
+    const card = document.createElement('div');
+    card.className = 'part-item' + (game.selectedStorePart?.id === part.id ? ' selected' : '') + (!unlocked ? ' locked' : '');
+    card.draggable = unlocked;
+    card.innerHTML = `
+      <div class="part-top-row">
+        <div class="part-photo">
+          ${unlocked ? getPartIconSVG(game.activeCat, '#38bdf8') : `<span style="font-size:10px; font-weight:700;">🔒 LVL ${part.unlockLvl}</span>`}
+        </div>
+        <div>
+          <div style="font-weight:700; font-size:12px;">${part.name}</div>
+          <div style="font-size:10.5px; color:var(--text-secondary); margin-top:2px;">${part.spec}</div>
+        </div>
+        <div style="font-weight:800; color:var(--accent-sky);">$${part.price}</div>
+      </div>
+      <div class="part-foot-row">
+        <span>${part.brand} • ${part.year} • ${part.seller}</span>
+        <a class="ext-link" href="${part.url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">ÜRÜNÜ İNCELE ↗</a>
+      </div>
+    `;
+
+    if (unlocked) {
+      card.onclick = () => { game.selectedStorePart = part; renderStoreList(); };
+      card.ondblclick = () => installPart(game.activeCat, part);
+      card.ondragstart = () => { draggedData = { cat: game.activeCat, part }; };
+    }
+    list.appendChild(card);
+  });
+}
+
+const dropZone = document.getElementById('drop-zone');
+dropZone.ondragover = e => e.preventDefault();
+dropZone.ondrop = e => {
+  e.preventDefault();
+  if (draggedData) {
+    installPart(draggedData.cat, draggedData.part);
+    draggedData = null;
+  }
+};
+
+function mapCategoryToSlot(cat) {
+  if (cat === 'ssd' || cat === 'hdd') return 'storage';
+  if (cat === 'air' || cat === 'aio') return 'cooling';
+  return cat;
+}
+
+function buySelectedPart() {
+  if (!game.selectedStorePart) return;
+  if (game.mode !== 'free' && game.selectedStorePart.unlockLvl > game.level) {
+    toast(`Bu ürün için Mağaza Seviyesi ${game.selectedStorePart.unlockLvl} gerekiyor!`, true);
+    return;
+  }
+  installPart(game.activeCat, game.selectedStorePart);
+}
+
+function installPart(cat, part) {
+  if (game.poweredOn) { toast('Önce sistemin gücünü kapatın!', true); return; }
+  const slot = mapCategoryToSlot(cat);
+
+  if (['cpu', 'ram', 'storage', 'cooling', 'paste'].includes(slot) && !game.build.mobo) {
+    toast('Önce kasaya bir Anakart monte edin!', true);
+    return;
+  }
+
+  const oldPrice = game.build[slot] ? game.build[slot].price : 0;
+  const diff = part.price - oldPrice;
+  if (game.mode === 'career' && game.money < diff) {
+    toast('Mağaza bakiyesi yetersiz!', true);
+    return;
+  }
+
+  if (game.mode === 'career') {
+    game.money -= diff;
+    if (diff > 0) recordFinance(`Parça Alımı: ${part.name}`, -diff);
+    else if (diff < 0) recordFinance(`Parça İadesi`, Math.abs(diff));
+  }
+
+  game.build[slot] = part;
+  game.selectedSlot = slot;
+  game.benchValidated = false;
+  beep(660, 0.08, 'triangle');
+  toast(`${part.name} 3D kasaya takıldı.`);
+  rebuild3DHardware();
+  renderAllUI();
+}
+
+function removeSelectedPart() {
+  const s = game.selectedSlot;
+  if (!s || s === 'case') { toast('Çıkarmak için sağ listeden bir bileşen seçin.', true); return; }
+  if (game.poweredOn) { toast('Bilgisayar çalışırken parça çıkarılamaz!', true); return; }
+  const p = game.build[s];
+  if (!p) return;
+
+  if (game.mode === 'career') {
+    game.money += p.price;
+    recordFinance(`Parça Söküldü: ${p.name}`, p.price);
+  }
+  game.build[s] = null;
+  game.benchValidated = false;
+  beep(320, 0.08);
+  toast(`${p.name} çıkarıldı.`);
+  rebuild3DHardware();
+  renderAllUI();
+}
+
+// ==================== 8. PERFORMANS & 16 OYUNLU FPS HESAPLAMA ====================
+function analyzeBuild() {
+  const b = game.build;
+  let cost = 0, score = 0, watt = 0;
+  Object.values(b).forEach(p => {
+    if (p) { cost += p.price || 0; score += p.score || 0; watt += p.watt || 0; }
+  });
+
+  const issues = [];
+  if (!b.mobo) issues.push('Anakart eksik');
+  if (!b.cpu) issues.push('CPU eksik');
+  if (!b.gpu) issues.push('GPU eksik');
+  if (!b.ram) issues.push('RAM eksik');
+  if (!b.storage) issues.push('SSD veya HDD eksik');
+  if (!b.psu) issues.push('PSU eksik');
+  if (!b.cooling) issues.push('Soğutucu eksik');
+
+  if (b.mobo && b.cpu && b.mobo.socket !== b.cpu.socket) {
+    issues.push(`Soket Uyumsuz: ${b.mobo.socket} ≠ ${b.cpu.socket}`);
+  }
+  if (b.mobo && b.ram && b.mobo.ramType !== b.ram.ramType) {
+    issues.push(`RAM Tipi Uyumsuz: ${b.mobo.ramType} ≠ ${b.ram.ramType}`);
+  }
+  const maxW = b.psu ? b.psu.capWatt : 0;
+  if (b.psu && watt > maxW) {
+    issues.push(`PSU Yetersiz: ${watt}W > ${maxW}W`);
+  }
+
+  const baseFps = (b.cpu && b.gpu && b.ram)
+    ? Math.round((b.gpu.score * 0.022) + (b.cpu.score * 0.011) + (b.ram.score * 0.006))
+    : 0;
+
+  const cool = (b.cooling ? b.cooling.coolingPower : 0) + (b.paste ? b.paste.coolBonus : 0) + (b.fan ? 4 : 0);
+  const cpuTemp = b.cpu ? Math.max(33, b.cpu.heat - cool + (game.poweredOn ? 15 : 0)) : 0;
+  const gpuTemp = b.gpu ? Math.max(32, b.gpu.heat - (b.fan ? 5 : 2) + (game.poweredOn ? 14 : 0)) : 0;
+
+  return { cost, score, watt, maxW, baseFps, cpuTemp, gpuTemp, issues };
+}
+
+function calculateGameFPS(gameObj, res, rtOn, upscale) {
+  const b = game.build;
+  if (!b.cpu || !b.gpu || !b.ram) return { avg: 0, min: 0, low1: 0 };
+
+  const resMult = res === '1080p' ? 1.28 : res === '1440p' ? 1.0 : 0.62;
+  const rtMult = (rtOn && gameObj.rt) ? 0.68 : 1.0;
+  const upMult = upscale === 'native' ? 1.0 : upscale === 'quality' ? 1.26 : 1.48;
+
+  const rawPower = (b.gpu.score * 0.023 * gameObj.gpuWeight) + (b.cpu.score * 0.014 * gameObj.cpuWeight) + (b.ram.score * 0.005);
+  const avg = Math.max(20, Math.round(rawPower * gameObj.baseMult * resMult * rtMult * upMult));
+  const min = Math.round(avg * 0.80);
+  const low1 = Math.round(avg * 0.68);
+  return { avg, min, low1 };
+}
+
+function renderGameBenchmarks() {
+  const grid = document.getElementById('games-bench-grid');
+  grid.innerHTML = '';
+  const res = document.getElementById('bench-res').value;
+  const rtOn = document.getElementById('bench-rt').value === 'on';
+  const upscale = document.getElementById('bench-upscale').value;
+
+  GAMES_CATALOG.forEach(g => {
+    const fps = calculateGameFPS(g, res, rtOn, upscale);
+    const fpsColor = fps.avg >= 120 ? 'var(--success)' : fps.avg >= 60 ? 'var(--accent-sky)' : 'var(--warning)';
+
+    const card = document.createElement('div');
+    card.className = 'game-bench-card';
+    card.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:13px;">${g.name}</strong>
+        <span style="font-size:10px; padding:2px 7px; border-radius:99px; background:rgba(56,189,248,0.14); color:var(--accent-sky);">${g.year}</span>
+      </div>
+      <div style="font-size:10.5px; color:var(--text-secondary);">
+        Ayarlar: Ultra • ${res.toUpperCase()} • ${g.upscale}
+      </div>
+      <div class="fps-trio">
+        <div>
+          <div style="font-size:9.5px; color:var(--text-secondary);">ORTALAMA</div>
+          <div style="font-size:15px; font-weight:900; color:${fpsColor};">${fps.avg} FPS</div>
+        </div>
+        <div>
+          <div style="font-size:9.5px; color:var(--text-secondary);">MİNİMUM</div>
+          <div style="font-size:13px; font-weight:700;">${fps.min} FPS</div>
+        </div>
+        <div>
+          <div style="font-size:9.5px; color:var(--text-secondary);">1% LOW</div>
+          <div style="font-size:13px; font-weight:700; color:var(--accent-indigo);">${fps.low1} FPS</div>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function runFullGamingBenchmark() {
+  const st = analyzeBuild();
+  if (st.issues.length > 0) {
+    beep(170, 0.18, 'sawtooth');
+    toast('Test Başarısız: Sistemde eksik veya uyumsuz donanımlar var!', true);
+    return;
+  }
+  game.benchValidated = true;
+  renderGameBenchmarks();
+
+  const cs2 = calculateGameFPS(GAMES_CATALOG[2], '1080p', false, 'native');
+  if (cs2.avg >= 240 && !game.unlockedAchievements.includes('a2')) {
+    game.unlockedAchievements.push('a2');
+  }
+  beep(880, 0.14, 'triangle');
+  toast('16 Oyunluk Gaming Benchmark tamamlandı! Sistem teslime hazır.');
+}
+
+// ==================== 9. SİPARİŞLER & EKONOMİ ====================
+function generateNewOrders(silent = false) {
+  const maxTier = Math.min(CUSTOMER_ARCHETYPES.length, game.level + 1);
+  const arr = [];
+  for (let i = 0; i < 3; i++) {
+    const arch = CUSTOMER_ARCHETYPES[Math.floor(Math.random() * maxTier)];
+    const cname = arch.names[Math.floor(Math.random() * arch.names.length)];
+    const budget = Math.round((arch.budgetMin + Math.random() * (arch.budgetMax - arch.budgetMin)) / 25) * 25;
+    const reward = Math.round(budget * 1.24 / 25) * 25;
+    arr.push({
+      id: 'ord_' + Date.now() + '_' + i,
+      client: cname,
+      archetype: arch.type,
+      purpose: arch.purpose,
+      prefBrand: arch.prefBrand,
+      minRam: arch.minRam,
+      minFps: arch.minFps,
+      budget,
+      reward,
+      daysLeft: arch.days
+    });
+  }
+  game.orders = arr;
+  if (!silent) { beep(580, 0.08); toast('Yeni siparişler eklendi.'); }
+  renderAllUI();
+}
+
+function acceptOrder(id) {
+  game.activeOrderId = id;
+  game.benchValidated = false;
+  beep(700, 0.09);
+  toast('Sipariş kabul edildi!');
+  switchView('workshop');
+}
+
+function rejectOrder(id) {
+  game.orders = game.orders.filter(o => o.id !== id);
+  if (game.activeOrderId === id) game.activeOrderId = null;
+  renderAllUI();
+}
+
+function deliverActiveOrder() {
+  if (game.mode === 'free') { toast('Serbest moddasınız; sistemi kaydedebilir veya test edebilirsiniz.'); return; }
+  const ord = game.orders.find(o => o.id === game.activeOrderId);
+  if (!ord) { toast('Önce "Siparişler" sekmesinden bir sipariş kabul edin!', true); return; }
+  const st = analyzeBuild();
+  if (st.issues.length > 0) { toast('Eksik veya uyumsuz donanımlar var!', true); return; }
+  if (!game.benchValidated) { toast('Teslim etmeden önce "Oyun FPS Testleri"ni çalıştırın!', true); return; }
+
+  if (st.cost > ord.budget) { toast(`Bütçe ($${ord.budget}) aşıldı!`, true); return; }
+  if (st.baseFps < ord.minFps) { toast(`Performans yetersiz (${st.baseFps} < ${ord.minFps} FPS)!`, true); return; }
+  if (game.build.ram.gb < ord.minRam) { toast(`RAM yetersiz (${game.build.ram.gb}GB < ${ord.minRam}GB)!`, true); return; }
+
+  let bonus = 120;
+  if (game.purchasedUpgrades.includes('u3')) bonus = 180;
+  const pay = ord.reward + bonus;
+  game.money += pay;
+  game.completedCount++;
+  game.rep += 3;
+  game.xp += 50;
+  game.day++;
+  game.money -= 90;
+
+  recordFinance(`Sipariş Ödemesi (${ord.client})`, pay);
+  recordFinance(`Günlük Mağaza Gideri`, -90);
+
+  if (game.xp >= game.level * 100) game.level++;
+  if (game.completedCount >= 1 && !game.unlockedAchievements.includes('a1')) game.unlockedAchievements.push('a1');
+  if (game.money >= 15000 && !game.unlockedAchievements.includes('a3')) game.unlockedAchievements.push('a3');
+  if (game.level >= 3 && !game.unlockedAchievements.includes('a4')) game.unlockedAchievements.push('a4');
+
+  beep(920, 0.18, 'triangle');
+  toast(`Sipariş Teslim Edildi! +$${pay} kazanıldı.`);
+  game.orders = game.orders.filter(o => o.id !== ord.id);
+  if (game.orders.length === 0) generateNewOrders(true);
+  game.activeOrderId = null;
+  game.benchValidated = false;
+  game.poweredOn = false;
+  game.build = {
+    case: HARDWARE_DB.case[0], mobo: null, cpu: null, cooling: null, ram: null, gpu: null,
+    storage: null, psu: null, fan: null, paste: null, acc: null, monitor: null, periph: null
+  };
+  rebuild3DHardware();
+  persistGame();
+  renderAllUI();
+}
+
+function buyUpgrade(upId) {
+  const up = SHOP_UPGRADES.find(u => u.id === upId);
+  if (!up || game.purchasedUpgrades.includes(upId) || game.money < up.cost) return;
+  game.money -= up.cost;
+  game.purchasedUpgrades.push(upId);
+  if (up.unlockLvl && up.unlockLvl > game.level) game.level = up.unlockLvl;
+  if (up.repBonus) game.rep += up.repBonus;
+  recordFinance(`Mağaza Yükseltmesi: ${up.name}`, -up.cost);
+  beep(820, 0.14, 'triangle');
+  toast(`${up.name} aktif edildi!`);
+  renderAllUI();
+}
+
+function saveBuildPreset() {
+  const st = analyzeBuild();
+  const title = `Sistem #${game.savedBuilds.length + 1} (${st.score} PTS - $${st.cost})`;
+  game.savedBuilds.push({ title, build: JSON.parse(JSON.stringify(game.build)), rgbColor: game.rgbColor });
+  persistGame();
+  renderAllUI();
+  toast(`"${title}" kaydedildi.`);
+}
+
+function openSavedBuildsModal() {
+  const box = document.getElementById('saved-builds-container');
+  box.innerHTML = game.savedBuilds.length === 0
+    ? '<div style="color:var(--text-secondary);">Kayıtlı sistem bulunamadı.</div>'
+    : game.savedBuilds.map((sb, i) => `
+      <div class="inst-row">
+        <span>${sb.title}</span>
+        <button class="btn accent" style="padding:3px 9px;" onclick="loadBuildPreset(${i})">Yükle</button>
+      </div>`).join('');
+  document.getElementById('builds-modal').style.display = 'flex';
+}
+
+function loadBuildPreset(i) {
+  const sb = game.savedBuilds[i];
+  if (!sb) return;
+  game.build = JSON.parse(JSON.stringify(sb.build));
+  game.rgbColor = sb.rgbColor;
+  game.poweredOn = false;
+  document.getElementById('builds-modal').style.display = 'none';
+  rebuild3DHardware();
+  renderAllUI();
+  toast(`${sb.title} yüklendi.`);
+}
+
+// ==================== 10. UI RENDER & KONTROLLER ====================
+function setRgb(c) {
+  game.rgbColor = c;
+  beep(520, 0.04);
+}
+
+function setCasePaint(hex) {
+  game.build.case = { ...game.build.case, body: hex };
+  beep(520, 0.04);
+  rebuild3DHardware();
+}
+
+function togglePower() {
+  const st = analyzeBuild();
+  if (!game.poweredOn && st.issues.length > 0) { toast('Eksik veya uyumsuz parçalar var!', true); return; }
+  game.poweredOn = !game.poweredOn;
+  document.getElementById('btn-power').textContent = game.poweredOn ? '⏻ Güç: Açık' : '⏻ Güç: Kapalı';
+  beep(game.poweredOn ? 760 : 320, 0.1);
+  rebuild3DHardware();
+  renderAllUI();
+}
+
+function toggleRenderDimension() {
+  game.is3D = !game.is3D;
+  const v3d = document.getElementById('viewport-3d');
+  const v2d = document.getElementById('build-canvas');
+  const btn = document.getElementById('btn-view-mode');
+  const camGrp = document.getElementById('cam-controls-group');
+  const hint = document.getElementById('orbit-hint');
+
+  if (game.is3D) {
+    v3d.style.display = 'block';
+    v2d.style.display = 'none';
+    btn.textContent = '🧊 3D Aktif';
+    camGrp.style.display = 'flex';
+    hint.style.display = 'block';
+  } else {
+    v3d.style.display = 'none';
+    v2d.style.display = 'block';
+    btn.textContent = '📐 2D Şema';
+    camGrp.style.display = 'none';
+    hint.style.display = 'none';
+  }
+  resizeViewports();
+}
+
+function renderAllUI() {
+  document.getElementById('hud-mode-label').textContent = game.mode === 'free' ? 'SERBEST MOD' : 'KARİYER';
+  document.getElementById('hud-day').textContent = game.day;
+  document.getElementById('hud-lvl').textContent = game.level;
+  document.getElementById('hud-rep').textContent = game.rep;
+  document.getElementById('hud-money').textContent = game.mode === 'free' ? '∞' : game.money;
+  document.getElementById('saved-builds-count').textContent = game.savedBuilds.length;
+
+  renderStoreList();
+
+  const oGrid = document.getElementById('orders-grid');
+  oGrid.innerHTML = '';
+  document.getElementById('nav-order-count').textContent = game.orders.length;
+  game.orders.forEach(o => {
+    const isAct = game.activeOrderId === o.id;
+    const c = document.createElement('div');
+    c.className = 'soft-card' + (isAct ? ' accepted' : '');
+    c.innerHTML = `
+      <div style="display:flex; justify-content:space-between;">
+        <strong>${o.client}</strong>
+        <span style="font-size:10.5px; color:var(--accent-indigo); font-weight:700;">${o.archetype}</span>
+      </div>
+      <div style="font-size:11.5px; color:var(--text-secondary);">${o.purpose}</div>
+      <div style="font-size:11.5px; background:rgba(10,14,23,0.55); padding:8px; border-radius:10px;">
+        Bütçe: <strong style="color:var(--accent-sky);">$${o.budget}</strong> • Ödeme: <strong style="color:var(--success);">$${o.reward}</strong> • Min: <strong>${o.minFps} FPS / ${o.minRam}GB RAM</strong>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn ${isAct ? 'accent' : 'primary'}" style="flex:1;" onclick="acceptOrder('${o.id}')">${isAct ? '✓ Aktif Sipariş' : 'Kabul Et'}</button>
+        <button class="btn danger" onclick="rejectOrder('${o.id}')">Reddet</button>
+      </div>
+    `;
+    oGrid.appendChild(c);
+  });
+
+  const strip = document.getElementById('strip-order-text');
+  const ord = game.orders.find(o => o.id === game.activeOrderId);
+  strip.innerHTML = game.mode === 'free'
+    ? '<strong style="color:var(--accent-sky);">Serbest Mod (3D):</strong> Tüm 15 donanım kategorisi açık.'
+    : ord
+      ? `<strong style="color:var(--accent-sky);">${ord.client}:</strong> Hedef ${ord.minFps} FPS • Min ${ord.minRam}GB RAM • Max Bütçe: <strong>$${ord.budget}</strong>`
+      : 'Aktif Sipariş Yok — "Siparişler" sekmesinden bir iş kabul edin.';
+
+  const st = analyzeBuild();
+  document.getElementById('t-price').textContent = `$${st.cost}`;
+  document.getElementById('t-score').textContent = `${st.score} PTS`;
+  document.getElementById('t-fps').textContent = `${st.baseFps} FPS`;
+  document.getElementById('t-watt').textContent = `${st.watt} / ${st.maxW}W`;
+  document.getElementById('t-cpu-temp').textContent = st.cpuTemp ? `${st.cpuTemp} °C` : '-- °C';
+  document.getElementById('t-gpu-temp').textContent = st.gpuTemp ? `${st.gpuTemp} °C` : '-- °C';
+  document.getElementById('t-ram').textContent = game.build.ram ? `${game.build.ram.gb} GB (${game.build.ram.ramType})` : 'Takılı Değil';
+
+  const cBox = document.getElementById('compat-box');
+  const tStat = document.getElementById('tele-status');
+  if (st.issues.length === 0) {
+    cBox.classList.remove('error');
+    cBox.innerHTML = '<strong>✓ Sistem Uyumlu:</strong> Test ve teslime hazır.';
+    tStat.textContent = 'UYUMLU'; tStat.style.color = 'var(--success)';
+  } else {
+    cBox.classList.add('error');
+    cBox.innerHTML = '<strong>⚠ Eksik / Uyumsuz:</strong><br>• ' + st.issues.join('<br>• ');
+    tStat.textContent = 'EKSİK VAR'; tStat.style.color = 'var(--danger)';
+  }
+
+  const iList = document.getElementById('inst-list');
+  iList.innerHTML = '';
+  const labels = {
+    case: 'Kasa', mobo: 'Anakart', cpu: 'CPU', cooling: 'Soğutma', ram: 'RAM',
+    gpu: 'GPU', storage: 'SSD/HDD', psu: 'PSU', fan: 'Fanlar', paste: 'Termal Macun',
+    acc: 'Aksesuar', monitor: 'Monitör', periph: 'Klavye/Mouse'
+  };
+  Object.keys(labels).forEach(k => {
+    const p = game.build[k];
+    const r = document.createElement('div');
+    r.className = 'inst-row' + (game.selectedSlot === k ? ' active-slot' : '');
+    r.innerHTML = `<span style="color:var(--text-secondary);">${labels[k]}</span><span style="font-weight:600;">${p ? p.name : 'Boş'}</span>`;
+    r.onclick = () => { game.selectedSlot = k; renderAllUI(); };
+    iList.appendChild(r);
+  });
+
+  document.getElementById('upgrades-list').innerHTML = SHOP_UPGRADES.map(u => {
+    const owned = game.purchasedUpgrades.includes(u.id);
+    return `<div class="soft-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>${u.name}</strong>
+        <button class="btn ${owned ? '' : 'accent'}" ${owned ? 'disabled' : ''} onclick="buyUpgrade('${u.id}')">${owned ? '✓ Aktif' : '$' + u.cost}</button>
+      </div>
+      <div style="font-size:11.5px; color:var(--text-secondary);">${u.desc}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('achievements-list').innerHTML = ACHIEVEMENTS.map(a => {
+    const done = game.unlockedAchievements.includes(a.id);
+    return `<div class="tele-card" style="border-color:${done ? 'rgba(52,211,153,0.4)' : 'var(--border-soft)'};">
+      <div style="font-weight:700; color:${done ? 'var(--success)' : 'var(--text-secondary)'};">${done ? '✓' : '🔒'} ${a.title}</div>
+      <div style="font-size:10.5px; color:var(--text-secondary); margin-top:2px;">${a.desc}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('fin-rev').textContent = `$${game.totalRevenue}`;
+  document.getElementById('fin-exp').textContent = `$${game.totalExpense}`;
+  document.getElementById('fin-net').textContent = `$${game.totalRevenue - game.totalExpense}`;
+  document.getElementById('fin-done').textContent = game.completedCount;
+  document.getElementById('ledger-list').innerHTML = game.ledger.map(item => `
+    <div class="inst-row">
+      <span>Gün ${item.day} • ${item.label}</span>
+      <strong style="color:${item.amount >= 0 ? 'var(--success)' : 'var(--danger)'};">${item.amount >= 0 ? '+' : ''}$${item.amount}</strong>
+    </div>`).join('');
+}
+
+// ==================== 11. THREE.JS 3D PC ATÖLYE MOTORU ====================
+let scene3D, camera3D, renderer3D, controls3D;
+let rigGroup, deskGroup, rgbLight3D;
+let spinningBlades3D = [];
+let rgbMaterials3D = [];
+let is3DInitialized = false;
+
+function init3DScene() {
+  if (is3DInitialized) {
+    rebuild3DHardware();
+    return;
+  }
+  const container = document.getElementById('viewport-3d');
+  if (!container) return;
+
+  scene3D = new THREE.Scene();
+  scene3D.background = new THREE.Color(0x0b101d);
+  scene3D.fog = new THREE.FogExp2(0x0b101d, 0.045);
+
+  const w = container.clientWidth || 640;
+  const h = container.clientHeight || 480;
+  camera3D = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+  camera3D.position.set(4.6, 2.7, 5.4);
+
+  renderer3D = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+  renderer3D.setSize(w, h);
+  renderer3D.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer3D.shadowMap.enabled = true;
+  renderer3D.shadowMap.type = THREE.PCFSoftShadowMap;
+  container.innerHTML = '';
+  container.appendChild(renderer3D.domElement);
+
+  controls3D = new THREE.OrbitControls(camera3D, renderer3D.domElement);
+  controls3D.enableDamping = true;
+  controls3D.dampingFactor = 0.06;
+  controls3D.minDistance = 2.4;
+  controls3D.maxDistance = 12;
+  controls3D.target.set(0, 1.3, 0);
+
+  // Stüdyo Aydınlatması
+  const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 0.85);
+  scene3D.add(hemiLight);
+
+  const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
+  dirLight.position.set(5, 8, 6);
+  dirLight.castShadow = true;
+  dirLight.shadow.mapSize.width = 1024;
+  dirLight.shadow.mapSize.height = 1024;
+  scene3D.add(dirLight);
+
+  const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
+  rimLight.position.set(-5, 4, -4);
+  scene3D.add(rimLight);
+
+  // Kasa İçi Dinamik RGB Nokta Işığı
+  rgbLight3D = new THREE.PointLight(0x38bdf8, 0, 6);
+  rgbLight3D.position.set(0.2, 1.5, 0.3);
+  scene3D.add(rgbLight3D);
+
+  // Atölye Masası ve Izgara Zemini
+  deskGroup = new THREE.Group();
+  const deskGeo = new THREE.BoxGeometry(11, 0.25, 5.5);
+  const deskMat = new THREE.MeshStandardMaterial({ color: 0x131b2e, roughness: 0.55, metalness: 0.2 });
+  const deskMesh = new THREE.Mesh(deskGeo, deskMat);
+  deskMesh.position.set(-0.8, -0.125, 0);
+  deskMesh.receiveShadow = true;
+  deskGroup.add(deskMesh);
+
+  const gridHelper = new THREE.GridHelper(16, 32, 0x1e293b, 0x111827);
+  gridHelper.position.y = 0.005;
+  deskGroup.add(gridHelper);
+  scene3D.add(deskGroup);
+
+  rigGroup = new THREE.Group();
+  scene3D.add(rigGroup);
+
+  is3DInitialized = true;
+  rebuild3DHardware();
+}
+
+function setCameraPreset(preset) {
+  if (!camera3D || !controls3D) return;
+  beep(520, 0.05);
+  if (preset === 'default') {
+    camera3D.position.set(4.6, 2.7, 5.4);
+    controls3D.target.set(0, 1.3, 0);
+  } else if (preset === 'inside') {
+    camera3D.position.set(0.3, 1.65, 3.3);
+    controls3D.target.set(0.1, 1.5, 0);
+  } else if (preset === 'desk') {
+    camera3D.position.set(-0.5, 3.2, 6.6);
+    controls3D.target.set(-1.1, 1.2, 0);
+  }
+  controls3D.update();
+}
+
+function create3DFan(radius, colorHex) {
+  const fanGroup = new THREE.Group();
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4, metalness: 0.6 });
+  const ringGeo = new THREE.TorusGeometry(radius, radius * 0.1, 10, 28);
+  const ring = new THREE.Mesh(ringGeo, frameMat);
+  fanGroup.add(ring);
+
+  // RGB Halka
+  const glowMat = new THREE.MeshStandardMaterial({
+    color: colorHex,
+    emissive: game.poweredOn ? colorHex : 0x000000,
+    emissiveIntensity: game.poweredOn ? 1.4 : 0
+  });
+  rgbMaterials3D.push(glowMat);
+  const ledRing = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.92, radius * 0.04, 8, 28), glowMat);
+  fanGroup.add(ledRing);
+
+  // Dönen Kanatlar
+  const bladesGroup = new THREE.Group();
+  const bladeMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.4 });
+  for (let i = 0; i < 7; i++) {
+    const bGeo = new THREE.BoxGeometry(radius * 0.24, radius * 0.82, 0.02);
+    const blade = new THREE.Mesh(bGeo, bladeMat);
+    const ang = (i / 7) * Math.PI * 2;
+    blade.position.set(Math.cos(ang) * radius * 0.45, Math.sin(ang) * radius * 0.45, 0);
+    blade.rotation.z = ang + 0.4;
+    blade.rotation.y = 0.35;
+    bladesGroup.add(blade);
+  }
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.24, radius * 0.24, 0.06, 16), frameMat);
+  hub.rotation.x = Math.PI / 2;
+  bladesGroup.add(hub);
+
+  fanGroup.add(bladesGroup);
+  spinningBlades3D.push(bladesGroup);
+  return fanGroup;
+}
+
+function rebuild3DHardware() {
+  if (!is3DInitialized || !rigGroup) return;
+
+  while (rigGroup.children.length > 0) {
+    rigGroup.remove(rigGroup.children[0]);
+  }
+  spinningBlades3D = [];
+  rgbMaterials3D = [];
+
+  const b = game.build;
+  const activeHex = game.rgbColor === 'rainbow' ? '#38bdf8' : game.rgbColor;
+  const caseColor = new THREE.Color(b.case.body || '#141b2b');
+  const trimColor = new THREE.Color(b.case.trim || '#38bdf8');
+
+  const caseMat = new THREE.MeshStandardMaterial({ color: caseColor, roughness: 0.35, metalness: 0.65 });
+  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x0b101b, roughness: 0.5, metalness: 0.7 });
+  const rgbMat = new THREE.MeshStandardMaterial({
+    color: activeHex,
+    emissive: game.poweredOn ? activeHex : 0x000000,
+    emissiveIntensity: game.poweredOn ? 1.6 : 0
+  });
+  rgbMaterials3D.push(rgbMat);
+
+  // 1. KASA GÖVDESİ (Mid-Tower: Genişlik 2.6, Yükseklik 2.7, Derinlik 1.25)
+  const cW = 2.6, cH = 2.7, cD = 1.25;
+  // Arka plaka (anakart tepsisi)
+  const backWall = new THREE.Mesh(new THREE.BoxGeometry(cW, cH, 0.08), darkMetal);
+  backWall.position.set(0, cH / 2 + 0.08, -cD / 2);
+  backWall.castShadow = true;
+  rigGroup.add(backWall);
+
+  // Üst, Alt, Ön, Arka çerçeveler
+  const topPanel = new THREE.Mesh(new THREE.BoxGeometry(cW + 0.06, 0.1, cD + 0.06), caseMat);
+  topPanel.position.set(0, cH + 0.11, 0);
+  rigGroup.add(topPanel);
+
+  const botPanel = new THREE.Mesh(new THREE.BoxGeometry(cW + 0.06, 0.1, cD + 0.06), caseMat);
+  botPanel.position.set(0, 0.05, 0);
+  rigGroup.add(botPanel);
+
+  const frontPanel = new THREE.Mesh(new THREE.BoxGeometry(0.12, cH + 0.12, cD + 0.06), caseMat);
+  frontPanel.position.set(cW / 2 + 0.02, cH / 2 + 0.08, 0);
+  rigGroup.add(frontPanel);
+
+  const rearPanel = new THREE.Mesh(new THREE.BoxGeometry(0.1, cH + 0.12, cD + 0.06), caseMat);
+  rearPanel.position.set(-cW / 2 - 0.01, cH / 2 + 0.08, 0);
+  rigGroup.add(rearPanel);
+
+  // Ön RGB Şerit
+  const frontStrip = new THREE.Mesh(new THREE.BoxGeometry(0.03, cH - 0.2, 0.05), rgbMat);
+  frontStrip.position.set(cW / 2 + 0.08, cH / 2 + 0.08, cD / 2 - 0.06);
+  rigGroup.add(frontStrip);
+
+  // PSU Tüneli (Alt bölme)
+  const shroud = new THREE.Mesh(new THREE.BoxGeometry(cW - 0.06, 0.56, cD - 0.08), caseMat);
+  shroud.position.set(0, 0.36, -0.02);
+  rigGroup.add(shroud);
+
+  // 2. GÜÇ KAYNAĞI (PSU)
+  if (b.psu) {
+    const psuMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.85, 0.46, 0.95),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.8 })
+    );
+    psuMesh.position.set(-0.75, 0.35, 0.05);
+    rigGroup.add(psuMesh);
+
+    const psuBadge = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.16, 0.02), rgbMat);
+    psuBadge.position.set(-0.75, 0.35, 0.53);
+    rigGroup.add(psuBadge);
+  }
+
+  // 3. ANAKART (Motherboard)
+  if (b.mobo) {
+    const mbW = 1.32, mbH = 1.65;
+    const mbMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(mbW, mbH, 0.05),
+      new THREE.MeshStandardMaterial({ color: 0x141d2f, roughness: 0.45, metalness: 0.55 })
+    );
+    mbMesh.position.set(-0.35, 1.62, -cD / 2 + 0.09);
+    rigGroup.add(mbMesh);
+
+    // VRM Soğutucu Blokları
+    const vrmMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.3, metalness: 0.85 });
+    const vrmTop = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.18, 0.14), vrmMat);
+    vrmTop.position.set(-0.42, 2.28, -cD / 2 + 0.16);
+    rigGroup.add(vrmTop);
+
+    const vrmLeft = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.72, 0.14), vrmMat);
+    vrmLeft.position.set(-0.84, 1.9, -cD / 2 + 0.16);
+    rigGroup.add(vrmLeft);
+  }
+
+  // 4. İŞLEMCİ (CPU) & TERMAL MACUN
+  if (b.cpu) {
+    const cpuMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.32, 0.32, 0.04),
+      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.9 })
+    );
+    cpuMesh.position.set(-0.42, 1.88, -cD / 2 + 0.13);
+    rigGroup.add(cpuMesh);
+
+    if (b.paste) {
+      const pasteDot = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.08, 0.08, 0.02, 16),
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8 })
+      );
+      pasteDot.rotation.x = Math.PI / 2;
+      pasteDot.position.set(-0.42, 1.88, -cD / 2 + 0.155);
+      rigGroup.add(pasteDot);
+    }
+  }
+
+  // 5. SOĞUTMA (Hava Soğutma Kulesi veya Sıvı Soğutma AIO)
+  if (b.cooling) {
+    if (b.cooling.isAio) {
+      // Pompa Bloğu (RGB)
+      const pump = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.21, 0.21, 0.22, 24),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3, metalness: 0.7 })
+      );
+      pump.rotation.x = Math.PI / 2;
+      pump.position.set(-0.42, 1.88, -cD / 2 + 0.25);
+      rigGroup.add(pump);
+
+      const pumpRing = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.025, 10, 24), rgbMat);
+      pumpRing.position.set(-0.42, 1.88, -cD / 2 + 0.365);
+      rigGroup.add(pumpRing);
+
+      // Üst Radyatör
+      const rad = new THREE.Mesh(
+        new THREE.BoxGeometry(1.75, 0.14, 0.65),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5, metalness: 0.7 })
+      );
+      rad.position.set(-0.1, cH - 0.02, 0);
+      rigGroup.add(rad);
+
+      // Sıvı Soğutma Boruları (Tubes)
+      const tubeCurve1 = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.32, 1.95, -0.32),
+        new THREE.Vector3(0.15, 2.25, -0.1),
+        new THREE.Vector3(0.55, 2.55, 0.05)
+      ]);
+      const tubeMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.6 });
+      rigGroup.add(new THREE.Mesh(new THREE.TubeGeometry(tubeCurve1, 18, 0.032, 8, false), tubeMat));
+
+      const tubeCurve2 = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.28, 1.85, -0.32),
+        new THREE.Vector3(0.22, 2.12, -0.05),
+        new THREE.Vector3(0.65, 2.55, 0.08)
+      ]);
+      rigGroup.add(new THREE.Mesh(new THREE.TubeGeometry(tubeCurve2, 18, 0.032, 8, false), tubeMat));
+    } else {
+      // Kule Tipi Hava Soğutma
+      const tower = new THREE.Mesh(
+        new THREE.BoxGeometry(0.46, 0.56, 0.48),
+        new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.35, metalness: 0.85 })
+      );
+      tower.position.set(-0.42, 1.88, -cD / 2 + 0.38);
+      rigGroup.add(tower);
+
+      const topCap = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.58, 0.03), rgbMat);
+      topCap.position.set(-0.42, 1.88, -cD / 2 + 0.63);
+      rigGroup.add(topCap);
+    }
+  }
+
+  // 6. RGB RAM MODÜLLERİ
+  if (b.ram) {
+    const count = b.ram.sticks || 2;
+    for (let i = 0; i < count; i++) {
+      const rx = -0.02 + i * 0.075;
+      const stick = new THREE.Mesh(
+        new THREE.BoxGeometry(0.032, 0.56, 0.16),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.7 })
+      );
+      stick.position.set(rx, 1.88, -cD / 2 + 0.18);
+      rigGroup.add(stick);
+
+      const ramLed = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.56, 0.035), rgbMat);
+      ramLed.position.set(rx, 1.88, -cD / 2 + 0.265);
+      rigGroup.add(ramLed);
+    }
+  }
+
+  // 7. M.2 SSD / DEPOLAMA
+  if (b.storage) {
+    const ssdMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.48, 0.13, 0.04),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3, metalness: 0.8 })
+    );
+    ssdMesh.position.set(-0.35, 1.44, -cD / 2 + 0.13);
+    rigGroup.add(ssdMesh);
+
+    const ssdStripe = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.02, 0.045), rgbMat);
+    ssdStripe.position.set(-0.35, 1.44, -cD / 2 + 0.135);
+    rigGroup.add(ssdStripe);
+  }
+
+  // 8. EKRAN KARTI (GPU) + DÖNEN FANLAR
+  if (b.gpu) {
+    const gpuW = 1.55, gpuH = 0.24, gpuD = 0.58;
+    const gpuBody = new THREE.Mesh(
+      new THREE.BoxGeometry(gpuW, gpuH, gpuD),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.75 })
+    );
+    gpuBody.position.set(-0.22, 1.15, -0.14);
+    rigGroup.add(gpuBody);
+
+    // GPU Ön RGB Şerit
+    const gpuRgb = new THREE.Mesh(new THREE.BoxGeometry(gpuW - 0.1, 0.035, 0.02), rgbMat);
+    gpuRgb.position.set(-0.22, 1.22, -0.14 + gpuD / 2 + 0.005);
+    rigGroup.add(gpuRgb);
+
+    // GPU Alt Fanları
+    const fanNum = b.gpu.fans || 3;
+    for (let f = 0; f < fanNum; f++) {
+      const gFan = create3DFan(0.18, activeHex);
+      gFan.rotation.x = Math.PI / 2;
+      const fx = -0.22 - (gpuW * 0.32) + f * ((gpuW * 0.64) / Math.max(1, fanNum - 1));
+      gFan.position.set(fx, 1.15 - gpuH / 2 - 0.01, -0.14);
+      rigGroup.add(gFan);
+    }
+  }
+
+  // 9. KASA ÖN RGB FANLARI (3x120mm)
+  for (let i = 0; i < 3; i++) {
+    const cFan = create3DFan(0.28, activeHex);
+    cFan.rotation.y = Math.PI / 2;
+    cFan.position.set(cW / 2 - 0.14, 0.92 + i * 0.66, 0.05);
+    rigGroup.add(cFan);
+  }
+
+  // 10. KASA AKSESUARI (24-Pin Strimer RGB Kablo)
+  if (b.acc) {
+    const strimerCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.32, 1.85, -0.45),
+      new THREE.Vector3(0.55, 1.65, -0.25),
+      new THREE.Vector3(0.55, 0.65, -0.25)
+    ]);
+    const strimer = new THREE.Mesh(new THREE.TubeGeometry(strimerCurve, 16, 0.055, 8, false), rgbMat);
+    rigGroup.add(strimer);
+  }
+
+  // 11. YARI SAYDAM TEMPERLİ YAN CAM
+  const glassMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(cW - 0.14, cH - 0.14, 0.02),
+    new THREE.MeshPhysicalMaterial({
+      color: 0xbae6fd,
+      transparent: true,
+      opacity: 0.13,
+      roughness: 0.1,
+      metalness: 0.1
+    })
+  );
+  glassMesh.position.set(0, cH / 2 + 0.08, cD / 2 + 0.01);
+  rigGroup.add(glassMesh);
+
+  // 12. MONİTÖR & KLAVYE/MOUSE (Masada Kasanın Solunda)
+  if (b.monitor) {
+    const monGroup = new THREE.Group();
+    monGroup.position.set(-3.1, 0, -0.35);
+    monGroup.rotation.y = 0.28;
+
+    const standBase = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.05, 0.6), darkMetal);
+    standBase.position.y = 0.025;
+    monGroup.add(standBase);
+
+    const standNeck = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.1, 0.12), darkMetal);
+    standNeck.position.set(0, 0.55, -0.15);
+    monGroup.add(standNeck);
+
+    const bezel = new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.42, 0.08), darkMetal);
+    bezel.position.set(0, 1.25, -0.05);
+    monGroup.add(bezel);
+
+    const screenMat = new THREE.MeshStandardMaterial({
+      color: game.poweredOn ? 0x0ea5e9 : 0x050811,
+      emissive: game.poweredOn ? activeHex : 0x000000,
+      emissiveIntensity: game.poweredOn ? 0.65 : 0
+    });
+    rgbMaterials3D.push(screenMat);
+    const screen = new THREE.Mesh(new THREE.BoxGeometry(2.38, 1.32, 0.02), screenMat);
+    screen.position.set(0, 1.25, 0);
+    monGroup.add(screen);
+
+    rigGroup.add(monGroup);
+  }
+
+  if (b.periph) {
+    const kbGroup = new THREE.Group();
+    kbGroup.position.set(-3.0, 0.03, 0.85);
+    kbGroup.rotation.y = 0.22;
+
+    const kb = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.05, 0.42), darkMetal);
+    kbGroup.add(kb);
+    const kbGlow = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.02, 0.36), rgbMat);
+    kbGlow.position.y = 0.025;
+    kbGroup.add(kbGlow);
+
+    const mouse = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.07, 0.36), darkMetal);
+    mouse.position.set(0.85, 0.01, 0.02);
+    kbGroup.add(mouse);
+
+    rigGroup.add(kbGroup);
+  }
+}
+
+// ==================== 12. 2D FALLBACK CANVAS & ANA DÖNGÜ ====================
+const canvas = document.getElementById('build-canvas');
+const ctx = canvas.getContext('2d');
+
+function resizeViewports() {
+  const parent = document.getElementById('drop-zone');
+  if (!parent) return;
+  const rect = parent.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+
+  // 2D Canvas Boyutu
+  canvas.width = rect.width * window.devicePixelRatio;
+  canvas.height = rect.height * window.devicePixelRatio;
+  ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+
+  // 3D Renderer Boyutu
+  if (renderer3D && camera3D) {
+    camera3D.aspect = rect.width / rect.height;
+    camera3D.updateProjectionMatrix();
+    renderer3D.setSize(rect.width, rect.height);
+  }
+}
+window.addEventListener('resize', resizeViewports);
+
+function getRgb(offset = 0) {
+  if (!game.poweredOn) return '#334155';
+  if (game.rgbColor === 'rainbow') return `hsl(${(Date.now() / 14 + offset) % 360}, 78%, 62%)`;
+  return game.rgbColor;
+}
+
+function draw2DScene() {
+  const W = canvas.width / window.devicePixelRatio;
+  const H = canvas.height / window.devicePixelRatio;
+  if (W <= 0 || H <= 0) return;
+
+  ctx.clearRect(0, 0, W, H);
+  const cObj = game.build.case;
+  const cW = Math.min(440, W * 0.74);
+  const cH = Math.min(325, H * 0.71);
+  const cX = (W - cW) / 2;
+  const cY = (H - cH) / 2 + 4;
+  const rgb = getRgb(0);
+
+  ctx.fillStyle = cObj.body;
+  ctx.strokeStyle = game.poweredOn ? rgb : cObj.trim;
+  ctx.lineWidth = 2;
+  if (game.poweredOn) { ctx.shadowColor = rgb; ctx.shadowBlur = 20; }
+  ctx.beginPath(); ctx.roundRect(cX, cY, cW, cH, 18); ctx.fill(); ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  const inX = cX + 14, inY = cY + 14, inW = cW - 28, inH = cH - 28;
+  ctx.fillStyle = '#0a0e17';
+  ctx.beginPath(); ctx.roundRect(inX, inY, inW, inH, 12); ctx.fill();
+
+  const psuH = inH * 0.22, psuY = inY + inH - psuH;
+  ctx.fillStyle = '#111726';
+  ctx.beginPath(); ctx.roundRect(inX + 4, psuY, inW - 8, psuH - 4, 9); ctx.fill();
+
+  const mbX = inX + 16, mbY = inY + 14, mbW = inW * 0.56, mbH = inH * 0.68;
+  if (game.build.mobo) {
+    ctx.fillStyle = '#161f33'; ctx.strokeStyle = '#38bdf8';
+    ctx.beginPath(); ctx.roundRect(mbX, mbY, mbW, mbH, 10); ctx.fill(); ctx.stroke();
+  } else {
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)'; ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.roundRect(mbX, mbY, mbW, mbH, 10); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#64748b'; ctx.font = '600 10.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('ANAKART YUVASI', mbX + mbW / 2, mbY + mbH / 2);
+  }
+
+  const cpuX = mbX + mbW * 0.28, cpuY = mbY + mbH * 0.22, cpuS = Math.min(48, mbW * 0.24);
+  if (game.build.cpu) {
+    ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.roundRect(cpuX, cpuY, cpuS, cpuS, 6); ctx.fill();
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(game.build.cpu.socket, cpuX + cpuS / 2, cpuY + cpuS / 2 + 3);
+  }
+  if (game.build.cooling) {
+    ctx.fillStyle = '#111726'; ctx.strokeStyle = getRgb(60); ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.arc(cpuX + cpuS / 2, cpuY + cpuS / 2, cpuS * 0.56, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+
+  if (game.build.ram) {
+    for (let i = 0; i < 2; i++) {
+      ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(mbX + mbW * 0.68 + i * 11, mbY + mbH * 0.16, 7, mbH * 0.36, 3); ctx.fill();
+      ctx.fillStyle = getRgb(120 + i * 40); ctx.fillRect(mbX + mbW * 0.68 + i * 11, mbY + mbH * 0.16 + 2, 7, 5);
+    }
+  }
+
+  if (game.build.storage) {
+    ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#2dd4bf';
+    ctx.beginPath(); ctx.roundRect(mbX + mbW * 0.25, mbY + mbH * 0.56, mbW * 0.48, 12, 4); ctx.fill(); ctx.stroke();
+  }
+
+  const gpuX = mbX + 8, gpuY = mbY + mbH * 0.68, gpuW = mbW + 38, gpuH = 35;
+  if (game.build.gpu) {
+    ctx.fillStyle = '#172033'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.roundRect(gpuX, gpuY, gpuW, gpuH, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = getRgb(180); ctx.fillRect(gpuX + 6, gpuY + 3, gpuW - 12, 2.5);
+  }
+
+  for (let i = 0; i < 3; i++) {
+    const fy = inY + 34 + i * ((inH - psuH - 56) / 2);
+    draw2DFan(inX + inW - 26, fy, 16, getRgb(i * 50));
+  }
+
+  if (game.build.psu) {
+    ctx.fillStyle = '#172033'; ctx.strokeStyle = '#818cf8';
+    ctx.beginPath(); ctx.roundRect(inX + 14, psuY + 6, 118, psuH - 16, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(`PSU ${game.build.psu.capWatt}W`, inX + 24, psuY + psuH / 2 + 2);
+  }
+
+  if (game.poweredOn) fanAngle += 0.22;
+}
+
+function draw2DFan(x, y, r, col) {
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = '#0e1422'; ctx.strokeStyle = game.poweredOn ? col : 'rgba(148, 163, 184, 0.22)';
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  if (game.poweredOn) ctx.rotate(fanAngle);
+  ctx.fillStyle = game.poweredOn ? col : '#475569';
+  ctx.fillRect(-r * 0.72, -1.5, r * 1.44, 3);
+  ctx.fillRect(-1.5, -r * 0.72, 3, r * 1.44);
+  ctx.restore();
+}
+
+function animateLoop() {
+  if (game.is3D && is3DInitialized && renderer3D && scene3D && camera3D) {
+    if (controls3D) controls3D.update();
+
+    // 3D Fan Dönüşü ve RGB Gökkuşağı Efekti
+    if (game.poweredOn) {
+      spinningBlades3D.forEach(blades => { blades.rotation.z += 0.16; });
+      const currentCol = new THREE.Color(getRgb(0));
+      if (rgbLight3D) {
+        rgbLight3D.color.copy(currentCol);
+        rgbLight3D.intensity = 2.2;
+      }
+      rgbMaterials3D.forEach(mat => {
+        mat.color.copy(currentCol);
+        mat.emissive.copy(currentCol);
+        mat.emissiveIntensity = 1.5;
+      });
+    } else {
+      if (rgbLight3D) rgbLight3D.intensity = 0;
+      rgbMaterials3D.forEach(mat => {
+        mat.emissiveIntensity = 0;
+      });
+    }
+
+    renderer3D.render(scene3D, camera3D);
+  } else {
+    draw2DScene();
+  }
+  requestAnimationFrame(animateLoop);
+}
+
+checkSaveSlot();
+renderStorefrontMenu();
+animateLoop();
+</script>
+</body>
+</html>
